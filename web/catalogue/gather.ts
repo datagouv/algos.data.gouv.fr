@@ -1,5 +1,5 @@
-import type { SchemaProperty } from '@datagouv/regles-core'
-import { SCHEMA_PROPERTIES } from '@datagouv/regles-core'
+import type { SchemaProperty } from '@datagouv/algos-core'
+import { SCHEMA_PROPERTIES } from '@datagouv/algos-core'
 import { METHOD_LABELS, SOURCE_OPENNESS_LABELS, THEMATIC_AREA_LABELS } from './labels'
 
 export interface GatheredProperty {
@@ -36,4 +36,10 @@ function toFormatLabel({ property, format }: SchemaProperty): string {
   return FORMAT_LABELS[format.kind]
 }
 
-export const gatheredProperties: GatheredProperty[] = SCHEMA_PROPERTIES.map(toGatheredProperty)
+export const requiredGatheredProperties: GatheredProperty[] = SCHEMA_PROPERTIES
+  .filter(schemaProperty => schemaProperty.required)
+  .map(toGatheredProperty)
+
+export const optionalGatheredProperties: GatheredProperty[] = SCHEMA_PROPERTIES
+  .filter(schemaProperty => !schemaProperty.required)
+  .map(toGatheredProperty)

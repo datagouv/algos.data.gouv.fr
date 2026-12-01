@@ -48,10 +48,11 @@ const breadcrumb = catalogueBreadcrumb(title)
     </section>
     <section class="fr-mt-8w">
       <h2>Les informations à réunir</h2>
+      <h3>Champs obligatoires</h3>
       <div class="fr-table fr-table--bordered fr-table--no-caption">
         <table>
           <caption>
-            Les informations à réunir pour référencer une règle
+            Les champs obligatoires pour référencer une règle
           </caption>
           <thead>
             <tr>
@@ -68,7 +69,42 @@ const breadcrumb = catalogueBreadcrumb(title)
           </thead>
           <tbody>
             <tr
-              v-for="property in gatheredProperties"
+              v-for="property in requiredGatheredProperties"
+              :key="property.property"
+            >
+              <th scope="row">
+                {{ property.property }}
+              </th>
+              <td>{{ property.description }}</td>
+              <td>{{ property.format }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="fr-mt-4w">
+        Champs optionnels
+      </h3>
+      <div class="fr-table fr-table--bordered fr-table--no-caption">
+        <table>
+          <caption>
+            Les champs optionnels pour référencer une règle
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">
+                Information
+              </th>
+              <th scope="col">
+                Qu’y mettre ?
+              </th>
+              <th scope="col">
+                Format
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="property in optionalGatheredProperties"
               :key="property.property"
             >
               <th scope="row">
