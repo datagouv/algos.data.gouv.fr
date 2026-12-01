@@ -1,3 +1,5 @@
+export { SCHEMA_PROPERTIES } from './generated/schema-properties.ts'
+export type { SchemaProperty, SchemaPropertyFormat } from './generated/schema-properties.ts'
 export { SCHEMA_VERSION } from './generated/schema-version.ts'
 export type { RegistryRecord } from './record.ts'
 export { buildRegistry } from './registry.ts'
