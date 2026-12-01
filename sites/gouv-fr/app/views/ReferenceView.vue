@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { catalogueBreadcrumb } from '@datagouv/algos-web/catalogue/record'
 import { routeTitles } from '../../routes'
+import { gatheredProperties } from '@datagouv/algos-web/catalogue/gather'
 
 const title = routeTitles.reference
 const lead = 'Rendez vos règles de calcul visibles, réutilisables et compréhensibles par tous.'
@@ -8,57 +9,6 @@ const lead = 'Rendez vos règles de calcul visibles, réutilisables et compréhe
 useHead({ title })
 
 const breadcrumb = catalogueBreadcrumb(title)
-
-const requiredProperties = [
-  {
-    name: 'Titre',
-    description: 'Le nom de votre règle, tel que vos usagers le connaissent.',
-    example: 'Calcul du montant du Pass Culture',
-    format: 'texte'
-  },
-  {
-    name: 'Description',
-    description: 'Une à deux phrases : ce que la règle calcule, et pour qui.',
-    example: 'Calcule le montant mensuel du Pass Culture selon l’âge du jeune.',
-    format: 'texte'
-  },
-  {
-    name: 'Organisme responsable',
-    description: 'L’administration qui applique la règle.',
-    example: 'Ministère de la Culture',
-    format: 'texte'
-  },
-  {
-    name: 'Domaine',
-    description: 'Solidarité, fiscalité, emploi, retraite, logement, culture, santé ou citoyenneté.',
-    example: 'Culture',
-    format: 'texte'
-  },
-  {
-    name: 'Moteur de calcul',
-    description: 'Publicodes, OpenFisca, Catala ou un autre moteur.',
-    example: 'OpenFisca',
-    format: 'texte'
-  },
-  {
-    name: 'Ouverture du code',
-    description: 'Code source ouvert, partiellement ouvert ou fermé. Un code fermé peut être référencé.',
-    example: 'Code ouvert',
-    format: 'texte'
-  },
-  {
-    name: 'Code source',
-    description: 'L’adresse où votre code est publié, quand il est public.',
-    example: 'github.com/openfisca/openfisca-france',
-    format: 'texte'
-  },
-  {
-    name: 'Base légale',
-    description: 'Le texte de loi que la règle applique, et l’adresse où le lire.',
-    example: 'Décret n° 2021-628 du 20 mai 2021 relatif au « pass Culture »',
-    format: 'texte'
-  },
-]
 </script>
 
 <template>
@@ -89,7 +39,7 @@ const requiredProperties = [
           Réunissez les informations décrites ci-dessous.
         </li>
         <li>
-          <<b>INSERER LIEN</b>> Ajoutez la fiche de votre règle sur le dépôt GitHub du catalogue, ou contactez l’équipe : elle remplira la fiche avec vous.
+          Ajoutez la fiche de votre règle sur le <a href="https://github.com/datagouv/algos.data.gouv.fr/">dépôt GitHub du catalogue</a>, ou contactez l’équipe : elle remplira la fiche avec vous.
         </li>
         <li>
           L’équipe vérifie la fiche, puis votre règle paraît dans le catalogue.
@@ -112,23 +62,19 @@ const requiredProperties = [
                 Qu’y mettre ?
               </th>
               <th scope="col">
-                Exemple
-              </th>
-              <th scope="col">
                 Format
               </th>
             </tr>
           </thead>
           <tbody>
             <tr
-              v-for="property in requiredProperties"
-              :key="property.name"
+              v-for="property in gatheredProperties"
+              :key="property.property"
             >
               <th scope="row">
-                {{ property.name }}
+                {{ property.property }}
               </th>
               <td>{{ property.description }}</td>
-              <td>{{ property.example }}</td>
               <td>{{ property.format }}</td>
             </tr>
           </tbody>
