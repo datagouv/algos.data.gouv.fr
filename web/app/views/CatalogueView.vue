@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiFilterSelection } from '#layers/web/shared/types/ui'
+import type { UiFilterSelection } from '../../shared/types/ui'
 
 const { data: catalogue, error } = await useFetch('/api/records')
 if (error.value || !catalogue.value) {
