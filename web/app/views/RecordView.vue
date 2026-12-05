@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { recordApiPath } from '#layers/web/routes'
+import { recordApiPath } from '../../routes'
 
 const route = useRoute()
 const { data: detail, error } = await useFetch(recordApiPath(String(route.params.identifier)))

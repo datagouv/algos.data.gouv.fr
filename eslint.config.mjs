@@ -5,6 +5,11 @@ const designSystemImports = {
   message: 'The DSFR is reserved for the sites of the French State: only sites/gouv-fr and elements/ import it.',
 }
 
+const layerAliasImports = {
+  regex: '^#layers/',
+  message: 'A published layer imports another layer by its package path (@datagouv/algos-web/...) and its own modules by a relative path: the Vue compiler reads the types of defineProps with the tsconfig paths of the project, which do not apply to the files of a layer installed in node_modules.',
+}
+
 const frameworkImports = '^(vue|nuxt|#|~|h3|node:)'
 
 const noStyle = 'The shared layer holds no style: compose the UI components whose props are declared in web/shared/types/ui.ts.'
@@ -41,7 +46,18 @@ export default antfu(
       'no-restricted-imports': [
         'error',
         {
-          patterns: [designSystemImports],
+          patterns: [designSystemImports, layerAliasImports],
+        },
+      ],
+    },
+  },
+  {
+    files: ['sites/gouv-fr/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [layerAliasImports],
         },
       ],
     },
@@ -113,6 +129,7 @@ export default antfu(
               message: 'Pages and components read the cards and the filters of the catalogue from /api/records, prepared by web/catalogue.',
             },
             designSystemImports,
+            layerAliasImports,
           ],
         },
       ],

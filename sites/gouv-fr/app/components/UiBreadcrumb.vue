@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiBreadcrumbProps } from '#layers/web/shared/types/ui'
+import type { UiBreadcrumbProps } from '@datagouv/algos-web/shared/types/ui'
 import { DsfrBreadcrumb } from '@gouvminint/vue-dsfr'
 
 const props = defineProps<UiBreadcrumbProps>()
