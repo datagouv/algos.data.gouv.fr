@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiFilterSelection } from '#layers/web/shared/types/ui'
+import type { UiFilterSelection, UiListCriteria } from '#layers/web/shared/types/ui'
 
 const { data: catalogue, error } = await useFetch('/api/records')
 if (error.value || !catalogue.value) {
@@ -9,8 +9,9 @@ if (error.value || !catalogue.value) {
 useHead({ title: catalogue.value.title })
 
 const selection = ref<UiFilterSelection>({})
-const cards = computed(() => selectCards(catalogue.value?.cards ?? [], selection.value))
-const filters = computed(() => countOptions(catalogue.value?.filters ?? [], catalogue.value?.cards ?? [], selection.value))
+const criteria = computed<UiListCriteria>(() => ({ selection: selection.value, search: '', sort: '' }))
+const cards = computed(() => selectCards(catalogue.value?.cards ?? [], criteria.value))
+const filters = computed(() => countOptions(catalogue.value?.filters ?? [], catalogue.value?.cards ?? [], criteria.value))
 const status = computed(() => {
   if (cards.value.length === 0) {
     return 'Aucune règle'

@@ -56,6 +56,24 @@ export type UiFilterSelection = Record<string, string>
 export interface UiFilterableCard {
   card: UiCard
   values: Record<string, string>
+  text?: string
+  ranks?: Record<string, number>
+}
+
+export interface UiSortOption {
+  value: string
+  label: string
+}
+
+export interface UiListCriteria {
+  selection: UiFilterSelection
+  search: string
+  sort: string
+}
+
+export interface UiActiveFilter {
+  name: string
+  label: string
 }
 
 export interface UiBreadcrumbProps {
