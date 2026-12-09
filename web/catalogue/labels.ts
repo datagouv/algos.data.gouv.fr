@@ -32,3 +32,12 @@ export const FACET_LABELS = {
 }
 
 export type Facet = keyof typeof FACET_LABELS
+
+export const SCHEMA_TYPE_LABELS: Record<string, string> = {
+  string: 'texte',
+  number: 'nombre',
+  integer: 'nombre entier',
+  boolean: 'booléen',
+  object: 'objet',
+  array: 'liste',
+}

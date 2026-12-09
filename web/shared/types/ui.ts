@@ -49,3 +49,13 @@ export interface UiPageHeaderProps {
   lead?: string
   breadcrumb?: UiBreadcrumbProps
 }
+
+export interface UiField {
+  name: string
+  label: string | null
+  type: string | null
+  required: boolean
+  description: string | null
+  choices: string[]
+  fields: UiField[]
+}
