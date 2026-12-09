@@ -55,10 +55,10 @@ export const SOURCE_OPENNESS_TONES: Record<RegistryRecord['source_openness'], Ui
 }
 
 export const FACET_LABELS = {
-  'cv:thematicArea': { label: 'Domaine', allLabel: 'Tous les domaines' },
-  'cv:hasCompetentAuthority': { label: 'Organisme', allLabel: 'Tous les organismes' },
-  'cprmv:method': { label: 'Moteur de calcul', allLabel: 'Tous les moteurs' },
-  'source_openness': { label: 'Ouverture du code', allLabel: 'Tous les niveaux d\'ouverture' },
+  'cv:thematicArea': { name: 'domaine', label: 'Domaine', allLabel: 'Tous les domaines' },
+  'cv:hasCompetentAuthority': { name: 'organisme', label: 'Organisme', allLabel: 'Tous les organismes' },
+  'cprmv:method': { name: 'moteur', label: 'Moteur de calcul', allLabel: 'Tous les moteurs' },
+  'source_openness': { name: 'code', label: 'Ouverture du code', allLabel: 'Tous les niveaux d\'ouverture' },
 }
 
 export type Facet = keyof typeof FACET_LABELS

@@ -83,10 +83,16 @@ describe('toCataloguePage', () => {
       title: 'Catalogue d\'algorithmes publics',
       lead: expect.stringMatching(/^Les règles de calcul/),
       filters: [],
+      sorts: [
+        { value: 'recent', label: 'Mise à jour récente' },
+        { value: 'alpha', label: 'Ordre alphabétique' },
+      ],
       cards: [
         {
           card: toRecordCard(exampleRecord),
           values: expect.any(Object),
+          text: expect.any(String),
+          ranks: { recent: 0, alpha: 0 },
         },
       ],
     })
@@ -95,7 +101,30 @@ describe('toCataloguePage', () => {
   it('gives each card the value of its record for each filter', () => {
     const otherRecord: RegistryRecord = { ...exampleRecord, 'dct:identifier': 'autre', 'cprmv:method': 'openfisca' }
     const page = toCataloguePage([exampleRecord, otherRecord])
-    expect(page.cards.map(({ values }) => values['cprmv:method'])).toEqual(['catala', 'openfisca'])
+    expect(page.cards.map(({ values }) => values.moteur)).toEqual(['catala', 'openfisca'])
+  })
+
+  it('gives each card the text to search: its title, its description, its authority, its thematic area and its subjects', () => {
+    const [card] = toCataloguePage([
+      {
+        ...exampleRecord,
+        'dct:subject': ['bourse', 'lycée agricole'],
+      },
+    ]).cards
+    expect(card?.text).toBe('Calcul de l\'aide à la scolarité Calcule le montant de l\'aide à la scolarité à partir du quotient familial du foyer. Ministère de l\'Agriculture Solidarité bourse lycée agricole')
+  })
+
+  it('gives each card its rank for each sort', () => {
+    const laterRecord: RegistryRecord = {
+      ...exampleRecord,
+      'dct:identifier': 'autre',
+      'dct:title': { fr: 'Aide au logement' },
+      'dct:modified': '2026-12-01',
+    }
+    expect(toCataloguePage([exampleRecord, laterRecord]).cards.map(({ ranks }) => ranks)).toEqual([
+      { recent: 1, alpha: 1 },
+      { recent: 0, alpha: 0 },
+    ])
   })
 })
 

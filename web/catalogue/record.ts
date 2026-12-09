@@ -1,14 +1,16 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
-import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard, UiLabel } from '../shared/types/ui'
+import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard, UiLabel, UiSortOption } from '../shared/types/ui'
 import { recordPath, routes } from '../routes'
 import { facetLabel, toFacetValues, toFilters } from './facets'
 import { toFields } from './fields'
 import { METHOD_BADGE_LABELS, SOURCE_OPENNESS_BADGE_LABELS, SOURCE_OPENNESS_TONES, THEMATIC_AREA_ICONS } from './labels'
+import { lastChange, SORT_OPTIONS, toRanks } from './sorts'
 
 export interface CataloguePage {
   title: string
   lead: string
   filters: UiFilter[]
+  sorts: UiSortOption[]
   cards: UiFilterableCard[]
 }
 
@@ -61,15 +63,29 @@ export function toRecordCard(record: RegistryRecord): UiCard {
 }
 
 export function toCataloguePage(records: RegistryRecord[]): CataloguePage {
+  const ranks = toRanks(records)
   return {
     title: CATALOGUE_TITLE,
     lead: CATALOGUE_LEAD,
     filters: toFilters(records),
-    cards: records.map(record => ({
+    sorts: SORT_OPTIONS,
+    cards: records.map((record, index) => ({
       card: toRecordCard(record),
       values: toFacetValues(record),
+      text: toSearchedText(record),
+      ranks: ranks[index],
     })),
   }
+}
+
+function toSearchedText(record: RegistryRecord): string {
+  return [
+    record['dct:title'].fr,
+    record['dct:description'].fr,
+    record['cv:hasCompetentAuthority']['skos:prefLabel'],
+    facetLabel(record, 'cv:thematicArea'),
+    ...(record['dct:subject'] ?? []),
+  ].join(' ')
 }
 
 export function toRecordDetail(record: RegistryRecord): RecordDetail {
@@ -120,7 +136,7 @@ function toFeatures(record: RegistryRecord): UiLabel[] {
 }
 
 function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
-  const date = record['dct:modified'] ?? record['dct:created']
+  const date = lastChange(record)
   const parts = [
     /^\d/.test(record['schema:version'])
       ? `v${record['schema:version']}`
@@ -169,7 +185,7 @@ function toSummary(record: RegistryRecord): UiDefinition[] {
     },
     {
       term: 'Dernière mise à jour',
-      values: textValues(formatDate(record['dct:modified'] ?? record['dct:created'])),
+      values: textValues(formatDate(lastChange(record))),
     },
   ].filter(definition => definition.values.length > 0)
 }
