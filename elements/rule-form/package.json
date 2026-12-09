@@ -14,7 +14,7 @@
     "@datagouv/algos-site-gouv-fr": "workspace:*",
     "@datagouv/algos-web": "workspace:*",
     "@gouvminint/vue-dsfr": "^9.2.4",
-    "@shallowred/formulaires-vue-dsfr": "https://github.com/ShallowRed/formulaires/releases/download/formulaires-vue-dsfr-v0.1.0/shallowred-formulaires-vue-dsfr-0.1.0.tgz",
+    "@shallowred/formulaires-vue-dsfr": "https://github.com/ShallowRed/formulaires/releases/download/formulaires-vue-dsfr-v0.1.1/shallowred-formulaires-vue-dsfr-0.1.1.tgz",
     "@vitejs/plugin-vue": "6.0.11",
     "vite": "8.4.0",
     "vitest": "^5.1.2",
