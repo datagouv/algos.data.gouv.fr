@@ -16,7 +16,7 @@
   "dependencies": {
     "@datagouv/algos-web": "workspace:*",
     "@gouvfr/dsfr": "~1.15.4",
-    "@gouvminint/vue-dsfr": "^8.21.0",
+    "@gouvminint/vue-dsfr": "^9.2.4",
     "@iconify/vue": "^5.0.5",
     "@jsonforms/core": "3.8.0",
     "@jsonforms/vue": "3.8.0",
