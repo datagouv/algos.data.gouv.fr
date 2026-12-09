@@ -1,8 +1,9 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
-import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard } from '../shared/types/ui'
+import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard, UiLabel } from '../shared/types/ui'
 import { recordPath, routes } from '../routes'
 import { facetLabel, toFacetValues, toFilters } from './facets'
 import { toFields } from './fields'
+import { METHOD_BADGE_LABELS, SOURCE_OPENNESS_BADGE_LABELS, SOURCE_OPENNESS_TONES, THEMATIC_AREA_ICONS } from './labels'
 
 export interface CataloguePage {
   title: string
@@ -36,6 +37,8 @@ const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?
 
 const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
 
+const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' })
+
 export function toRecordCard(record: RegistryRecord): UiCard {
   return {
     title: record['dct:title'].fr,
@@ -43,10 +46,14 @@ export function toRecordCard(record: RegistryRecord): UiCard {
     to: recordPath(record['dct:identifier']),
     detail: record['cv:hasCompetentAuthority']['skos:prefLabel'],
     tags: [
-      facetLabel(record, 'cv:thematicArea'),
-      facetLabel(record, 'cprmv:method'),
-      facetLabel(record, 'source_openness'),
+      {
+        label: facetLabel(record, 'cv:thematicArea'),
+        icon: THEMATIC_AREA_ICONS[record['cv:thematicArea']],
+      },
     ],
+    features: toFeatures(record),
+    badges: toBadges(record),
+    ...toNote(record),
   }
 }
 
@@ -70,24 +77,59 @@ export function toRecordDetail(record: RegistryRecord): RecordDetail {
       record['cv:hasCompetentAuthority']['skos:prefLabel'],
       facetLabel(record, 'cv:thematicArea'),
     ],
-    badges: [
-      {
-        label: facetLabel(record, 'cprmv:method'),
-        tone: 'neutral',
-      },
-      {
-        label: facetLabel(record, 'source_openness'),
-        tone: record.source_openness === 'open'
-          ? 'success'
-          : 'neutral',
-      },
-    ],
+    badges: toBadges(record),
     description: record['dct:description'].fr,
     inputs: toFields(record.input_schema),
     outputs: toFields(record.output_schema),
     legalResources: (record['cprmv:isBasedOn'] ?? []).map(resource => externalLink(resource['schema:url'], resource['eli:title'])),
     summary: toSummary(record),
   }
+}
+
+function toBadges(record: RegistryRecord): UiBadge[] {
+  return [
+    {
+      qualifier: 'code',
+      label: SOURCE_OPENNESS_BADGE_LABELS[record.source_openness],
+      tone: SOURCE_OPENNESS_TONES[record.source_openness],
+    },
+    {
+      qualifier: 'moteur',
+      label: METHOD_BADGE_LABELS[record['cprmv:method']],
+      tone: 'neutral',
+    },
+  ]
+}
+
+function toFeatures(record: RegistryRecord): UiLabel[] {
+  const features: UiLabel[] = []
+  if ((record.input_schema ?? record.output_schema ?? null) !== null) {
+    features.push({ label: 'Entrées et sorties', icon: 'exchange' })
+  }
+  if (record['dct:source'] !== null) {
+    features.push({ label: 'Code source', icon: 'code' })
+  }
+  if ((record['cprmv:isBasedOn'] ?? []).length > 0) {
+    features.push({ label: 'Base légale', icon: 'scales' })
+  }
+  return features
+}
+
+function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
+  const date = record['dct:modified'] ?? record['dct:created']
+  const parts = [
+    /^\d/.test(record['schema:version'])
+      ? `v${record['schema:version']}`
+      : null,
+    date === null
+      ? null
+      : `maj ${SHORT_DATE_FORMAT.format(new Date(date))}`,
+  ].filter(part => part !== null)
+  return parts.length === 0
+    ? {}
+    : {
+        note: parts.join(' · '),
+      }
 }
 
 function toSummary(record: RegistryRecord): UiDefinition[] {

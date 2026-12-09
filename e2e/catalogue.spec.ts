@@ -1,25 +1,31 @@
 import { expect, test } from '@playwright/test'
 import { findViolations } from './axe.ts'
 
-test('the filters of the catalogue restrict the cards and combine', async ({ page }) => {
+test('the filters of the catalogue restrict the cards, combine and count the cards of each choice', async ({ page }) => {
   await page.goto('/')
-  const cards = page.getByRole('main').getByRole('heading', { level: 2 })
-  const status = page.getByRole('main').getByRole('status')
+  const main = page.getByRole('main')
+  const cards = main.getByRole('heading', { level: 2 })
+  const status = main.getByRole('status')
+  const areas = main.getByRole('group', { name: 'Domaine' })
+  const engines = main.getByRole('group', { name: 'Moteur de calcul' })
   await expect(cards).toHaveCount(3)
+  await expect(areas.locator('label', { hasText: /^Solidarité/ })).toHaveText(/^Solidarité\s*1$/)
+  await expect(engines.locator('label', { hasText: /^OpenFisca/ })).toHaveText(/^OpenFisca\s*1$/)
 
-  // the generated page answers a choice once Vue has hydrated it
+  // the generated page answers a choice once Vue has hydrated it: the click is tried again, where check() would skip a radio that is already checked
   await expect(async () => {
-    await page.getByLabel('Domaine').selectOption('Solidarité')
+    await areas.locator('label', { hasText: /^Solidarité/ }).click()
     await expect(status).toHaveText('1 règle', { timeout: 500 })
   }).toPass()
   await expect(cards).toHaveCount(1)
+  await expect(engines.locator('label', { hasText: /^OpenFisca/ })).toHaveText(/^OpenFisca\s*0$/)
+  await expect(engines.getByRole('radio', { name: /^OpenFisca/ })).toBeDisabled()
 
-  await page.getByLabel('Moteur de calcul').selectOption('OpenFisca')
-  await expect(status).toHaveText('Aucune règle ne correspond aux filtres choisis.')
-  await expect(cards).toHaveCount(0)
+  await engines.locator('label', { hasText: /^Catala/ }).click()
+  await expect(status).toHaveText('1 règle')
   expect(await findViolations(page)).toEqual([])
 
-  await page.getByLabel('Domaine').selectOption('Tous les domaines')
-  await page.getByLabel('Moteur de calcul').selectOption('Tous les moteurs')
+  await areas.locator('label', { hasText: 'Tous les domaines' }).click()
+  await engines.locator('label', { hasText: 'Tous les moteurs' }).click()
   await expect(cards).toHaveCount(3)
 })

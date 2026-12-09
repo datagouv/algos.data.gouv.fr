@@ -23,14 +23,57 @@ const exampleRecord: RegistryRecord = {
 }
 
 describe('toRecordCard', () => {
-  it('shows the French title and description, the authority and the tags of the record, and links to it', () => {
+  it('shows the French title and description, the authority, the thematic area and the badges of the record, and links to it', () => {
     expect(toRecordCard(exampleRecord)).toEqual({
       title: 'Calcul de l\'aide à la scolarité',
       description: expect.stringMatching(/^Calcule le montant de l'aide à la scolarité/),
       to: '/regles/prestagri-aide-scolarite',
       detail: 'Ministère de l\'Agriculture',
-      tags: ['Solidarité', 'Catala', 'Code ouvert'],
+      tags: [
+        { label: 'Solidarité', icon: 'heart' },
+      ],
+      features: [
+        { label: 'Code source', icon: 'code' },
+      ],
+      badges: [
+        { qualifier: 'code', label: 'ouvert', tone: 'success' },
+        { qualifier: 'moteur', label: 'Catala', tone: 'neutral' },
+      ],
+      note: 'v0.1.0',
     })
+  })
+
+  it('lists what the page of the record shows: its fields, its source and its legal resources', () => {
+    const card = toRecordCard({
+      ...exampleRecord,
+      'input_schema': {
+        type: 'object',
+        properties: {
+          income: { type: 'number' },
+        },
+      },
+      'cprmv:isBasedOn': [
+        { 'eli:title': 'Code électoral, article L.2', 'schema:url': 'https://www.legifrance.gouv.fr/codes/id/LEGITEXT000006070239/' },
+      ],
+    })
+    expect(card.features?.map(feature => feature.label)).toEqual(['Entrées et sorties', 'Code source', 'Base légale'])
+    expect(toRecordCard({ ...exampleRecord, 'dct:source': null, 'source_commit': null }).features).toEqual([])
+  })
+
+  it('shows the same badges as the page of the record', () => {
+    expect(toRecordCard(exampleRecord).badges).toEqual(toRecordDetail(exampleRecord).badges)
+  })
+
+  it.each([
+    ['2026-06-26', '2026-01-10', 'v0.1.0 · maj 26 juin 2026'],
+    [null, '2026-07-07', 'v0.1.0 · maj 7 juil. 2026'],
+  ])('notes the version, then the date of the last update %s, or of the creation %s', (modified, created, note) => {
+    expect(toRecordCard({ ...exampleRecord, 'dct:modified': modified, 'dct:created': created }).note).toBe(note)
+  })
+
+  it('notes the date alone for a version that is not a number, and nothing without version nor date', () => {
+    expect(toRecordCard({ ...exampleRecord, 'schema:version': 'latest', 'dct:modified': '2026-06-26' }).note).toBe('maj 26 juin 2026')
+    expect(toRecordCard({ ...exampleRecord, 'schema:version': 'latest' })).not.toHaveProperty('note')
   })
 })
 
@@ -81,13 +124,13 @@ describe('toRecordDetail', () => {
   })
 
   it.each([
-    ['open', 'Code ouvert', 'success'],
-    ['hybrid', 'Code partiellement ouvert', 'neutral'],
-    ['closed', 'Code fermé', 'neutral'],
-  ] as const)('shows the engine as a neutral badge and a %s code as a %s badge', (openness, label, tone) => {
+    ['open', 'ouvert', 'success'],
+    ['hybrid', 'partiel', 'warning'],
+    ['closed', 'fermé', 'muted'],
+  ] as const)('shows a %s code as the badge « code %s » of tone %s, then the engine as a neutral badge', (openness, label, tone) => {
     expect(toRecordDetail({ ...exampleRecord, source_openness: openness }).badges).toEqual([
-      { label: 'Catala', tone: 'neutral' },
-      { label, tone },
+      { qualifier: 'code', label, tone },
+      { qualifier: 'moteur', label: 'Catala', tone: 'neutral' },
     ])
   })
 

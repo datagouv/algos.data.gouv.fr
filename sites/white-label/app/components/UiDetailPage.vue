@@ -37,7 +37,11 @@ defineProps<UiDetailPageProps>()
           class="badge"
           :class="`badge--${badge.tone}`"
         >
-          {{ badge.label }}
+          <span
+            v-if="badge.qualifier"
+            class="badge-qualifier"
+          >{{ badge.qualifier }}</span>
+          <span class="badge-label">{{ badge.label }}</span>
         </li>
       </ul>
     </header>
@@ -94,18 +98,6 @@ defineProps<UiDetailPageProps>()
 .detail-page-badges {
   flex: none;
   gap: var(--space-1);
-}
-
-.badge {
-  padding: 0 var(--space-1);
-  background: var(--color-background-alt);
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
-.badge--success {
-  background: var(--color-success-background);
-  color: var(--color-success);
 }
 
 .detail-page-panel {

@@ -3,12 +3,23 @@ export interface UiLink {
   to: string
 }
 
+// a pictogram named after what it shows: each site draws it with its own icons, or leaves it out
+export type UiIcon = 'briefcase' | 'calendar' | 'code' | 'euro' | 'exchange' | 'first-aid' | 'government' | 'heart' | 'home' | 'palette' | 'scales'
+
+export interface UiLabel {
+  label: string
+  icon?: UiIcon
+}
+
 export interface UiCard {
   title: string
   description: string
   to: string
   detail?: string
-  tags?: string[]
+  tags?: (string | UiLabel)[]
+  features?: UiLabel[]
+  badges?: UiBadge[]
+  note?: string
 }
 
 export interface UiCardListProps {
@@ -60,7 +71,8 @@ export interface UiPageHeaderProps {
 
 export interface UiBadge {
   label: string
-  tone: 'neutral' | 'success'
+  qualifier?: string
+  tone: 'neutral' | 'success' | 'warning' | 'muted'
 }
 
 // slots: default (main column), aside (side column)

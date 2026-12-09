@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { UiDetailPageProps } from '#layers/web/shared/types/ui'
-import { DsfrBadge } from '@gouvminint/vue-dsfr'
 
 defineProps<UiDetailPageProps>()
 </script>
@@ -35,18 +34,13 @@ defineProps<UiDetailPageProps>()
         </div>
         <ul
           v-if="badges?.length"
-          class="fr-badges-group detail-page-badges"
+          class="detail-page-badges fr-raw-list"
         >
           <li
             v-for="badge in badges"
             :key="badge.label"
           >
-            <DsfrBadge
-              :label="badge.label"
-              :type="badge.tone === 'success' ? 'success' : 'standard'"
-              small
-              no-icon
-            />
+            <SiteBadge v-bind="badge" />
           </li>
         </ul>
       </header>
@@ -102,7 +96,10 @@ defineProps<UiDetailPageProps>()
 }
 
 .detail-page-badges {
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .detail-page-panel {
