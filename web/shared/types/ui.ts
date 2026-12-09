@@ -50,6 +50,40 @@ export interface UiPageHeaderProps {
   breadcrumb?: UiBreadcrumbProps
 }
 
+export interface UiBadge {
+  label: string
+  tone: 'neutral' | 'success'
+}
+
+// slots: default (main column), aside (side column)
+export interface UiDetailPageProps {
+  title: string
+  breadcrumb?: UiBreadcrumbProps
+  details?: string[]
+  badges?: UiBadge[]
+}
+
+// slot: default
+export interface UiSectionProps {
+  title: string
+}
+
+export interface UiDefinitionValue {
+  label: string
+  href?: string
+  code?: boolean
+}
+
+export interface UiDefinition {
+  term: string
+  values: UiDefinitionValue[]
+}
+
+export interface UiDefinitionListProps {
+  title: string
+  definitions: UiDefinition[]
+}
+
 export interface UiField {
   name: string
   label: string | null
@@ -57,5 +91,9 @@ export interface UiField {
   required: boolean
   description: string | null
   choices: string[]
+  fields: UiField[]
+}
+
+export interface UiFieldListProps {
   fields: UiField[]
 }

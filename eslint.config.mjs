@@ -47,6 +47,12 @@ export default antfu(
     },
   },
   {
+    files: ['sites/white-label/**'],
+    rules: {
+      'vue/no-restricted-class': ['error', '/^fr-/'],
+    },
+  },
+  {
     files: ['web/catalogue/**'],
     rules: {
       'no-restricted-imports': [
