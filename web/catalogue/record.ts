@@ -1,7 +1,8 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
-import type { UiBreadcrumbProps, UiCard, UiFilter, UiFilterableCard } from '../shared/types/ui'
+import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard } from '../shared/types/ui'
 import { recordPath, routes } from '../routes'
 import { facetLabel, toFacetValues, toFilters } from './facets'
+import { toFields } from './fields'
 
 export interface CataloguePage {
   title: string
@@ -16,20 +17,22 @@ export interface ExternalLink {
 
 export interface RecordDetail {
   title: string
-  description: string
   breadcrumb: UiBreadcrumbProps
-  authority: ExternalLink
+  details: string[]
+  badges: UiBadge[]
+  description: string
+  inputs: UiField[]
+  outputs: UiField[]
   legalResources: ExternalLink[]
-  version: string
-  validity: string | null
-  source: { repository: ExternalLink, commit: string | null } | null
-  subjects: string[]
-  updatedOn: string | null
+  summary: UiDefinition[]
 }
 
 const CATALOGUE_TITLE = 'Catalogue d\'algorithmes publics'
 
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
+
+// the address of a repository, without the .git suffix or the final slash that may follow it
+const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/
 
 const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
 
@@ -62,21 +65,100 @@ export function toRecordDetail(record: RegistryRecord): RecordDetail {
   const title = record['dct:title'].fr
   return {
     title,
-    description: record['dct:description'].fr,
     breadcrumb: catalogueBreadcrumb(title),
-    authority: externalLink(record['cv:hasCompetentAuthority']['@id']),
+    details: [
+      record['cv:hasCompetentAuthority']['skos:prefLabel'],
+      facetLabel(record, 'cv:thematicArea'),
+    ],
+    badges: [
+      {
+        label: facetLabel(record, 'cprmv:method'),
+        tone: 'neutral',
+      },
+      {
+        label: facetLabel(record, 'source_openness'),
+        tone: record.source_openness === 'open'
+          ? 'success'
+          : 'neutral',
+      },
+    ],
+    description: record['dct:description'].fr,
+    inputs: toFields(record.input_schema),
+    outputs: toFields(record.output_schema),
     legalResources: (record['cprmv:isBasedOn'] ?? []).map(resource => externalLink(resource['schema:url'], resource['eli:title'])),
-    version: record['schema:version'],
-    validity: describeValidity(record['cprmv:validFrom'], record['cprmv:validUntil']),
-    source: record['dct:source'] === null
-      ? null
-      : {
-          repository: externalLink(record['dct:source']),
-          commit: record.source_commit?.slice(0, 7) ?? null,
-        },
-    subjects: record['dct:subject'] ?? [],
-    updatedOn: formatDate(record['dct:modified'] ?? record['dct:created']),
+    summary: toSummary(record),
   }
+}
+
+function toSummary(record: RegistryRecord): UiDefinition[] {
+  const authority = record['cv:hasCompetentAuthority']
+  return [
+    {
+      term: 'Autorité compétente',
+      values: [
+        linkValue(authority['@id'], authority['skos:prefLabel']),
+      ],
+    },
+    {
+      term: 'Identifiant',
+      values: [
+        { label: record['dct:identifier'], code: true },
+      ],
+    },
+    {
+      term: 'Version',
+      values: textValues(record['schema:version']),
+    },
+    {
+      term: 'Validité',
+      values: textValues(describeValidity(record['cprmv:validFrom'], record['cprmv:validUntil'])),
+    },
+    {
+      term: 'Code source',
+      values: sourceValues(record['dct:source'], record.source_commit),
+    },
+    {
+      term: 'Thématiques',
+      values: (record['dct:subject'] ?? []).flatMap(textValues),
+    },
+    {
+      term: 'Dernière mise à jour',
+      values: textValues(formatDate(record['dct:modified'] ?? record['dct:created'])),
+    },
+  ].filter(definition => definition.values.length > 0)
+}
+
+function textValues(label: string | null): UiDefinitionValue[] {
+  return label === null
+    ? []
+    : [
+        { label },
+      ]
+}
+
+function sourceValues(repository: string | null, commit: string | null): UiDefinitionValue[] {
+  if (repository === null) {
+    return []
+  }
+  const address = linkValue(repository, repository.replace(/^https?:\/\//, ''))
+  return commit === null
+    ? [address]
+    : [
+        address,
+        commitValue(repository, commit),
+      ]
+}
+
+// GitHub serves the tree of a repository at a commit under /tree/<hash>; any other address keeps the commit as text
+function commitValue(repository: string, commit: string): UiDefinitionValue {
+  const value = {
+    label: commit.slice(0, 7),
+    code: true,
+  }
+  const [address] = repository.match(GITHUB_REPOSITORY) ?? []
+  return address === undefined
+    ? value
+    : { ...value, href: `${address}/tree/${encodeURIComponent(commit)}` }
 }
 
 export function catalogueBreadcrumb(current: string): UiBreadcrumbProps {
@@ -94,6 +176,13 @@ function externalLink(url: string, label = url): ExternalLink {
     ? url
     : null
   return { label, href }
+}
+
+function linkValue(url: string, label: string): UiDefinitionValue {
+  const { href } = externalLink(url)
+  return href === null
+    ? { label }
+    : { label, href }
 }
 
 function describeValidity(from: string | null, to: string | null): string | null {
