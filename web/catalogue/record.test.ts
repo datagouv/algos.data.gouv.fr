@@ -56,6 +56,10 @@ describe('toCataloguePage', () => {
 })
 
 describe('toRecordDetail', () => {
+  function summaryValues(record: RegistryRecord, term: string) {
+    return toRecordDetail(record).summary.find(definition => definition.term === term)?.values
+  }
+
   it('shows the French title and description', () => {
     expect(toRecordDetail(exampleRecord)).toMatchObject({
       title: 'Calcul de l\'aide à la scolarité',
@@ -72,20 +76,114 @@ describe('toRecordDetail', () => {
     })
   })
 
+  it('details the authority and the thematic area under the title', () => {
+    expect(toRecordDetail(exampleRecord).details).toEqual(['Ministère de l\'Agriculture', 'Solidarité'])
+  })
+
+  it.each([
+    ['open', 'Code ouvert', 'success'],
+    ['hybrid', 'Code partiellement ouvert', 'neutral'],
+    ['closed', 'Code fermé', 'neutral'],
+  ] as const)('shows the engine as a neutral badge and a %s code as a %s badge', (openness, label, tone) => {
+    expect(toRecordDetail({ ...exampleRecord, source_openness: openness }).badges).toEqual([
+      { label: 'Catala', tone: 'neutral' },
+      { label, tone },
+    ])
+  })
+
+  it('lists the inputs and the outputs that the schemas of the record describe', () => {
+    const detail = toRecordDetail({
+      ...exampleRecord,
+      input_schema: {
+        type: 'object',
+        properties: {
+          income: { type: 'number' },
+        },
+      },
+      output_schema: {
+        type: 'object',
+        properties: {
+          amount: { type: 'number' },
+        },
+      },
+    })
+    expect(detail.inputs.map(field => field.name)).toEqual(['income'])
+    expect(detail.outputs.map(field => field.name)).toEqual(['amount'])
+  })
+
+  it('lists no input and no output for a record without schema', () => {
+    expect(toRecordDetail(exampleRecord)).toMatchObject({ inputs: [], outputs: [] })
+  })
+
+  it('summarises the filled fields of the record, in a fixed order', () => {
+    const detail = toRecordDetail({
+      ...exampleRecord,
+      'cprmv:validFrom': '2026-01-01',
+      'dct:subject': ['aide-scolarite', 'quotient-familial'],
+      'dct:modified': '2026-06-26',
+    })
+    expect(detail.summary.map(definition => definition.term)).toEqual([
+      'Autorité compétente',
+      'Identifiant',
+      'Version',
+      'Validité',
+      'Code source',
+      'Thématiques',
+      'Dernière mise à jour',
+    ])
+    expect(summaryValues({
+      ...exampleRecord,
+      'dct:subject': ['aide-scolarite', 'quotient-familial'],
+    }, 'Thématiques')).toEqual([
+      { label: 'aide-scolarite' },
+      { label: 'quotient-familial' },
+    ])
+  })
+
+  it('leaves the empty fields of the record out of the summary', () => {
+    const detail = toRecordDetail({ ...exampleRecord, 'dct:source': null, 'source_commit': null })
+    expect(detail.summary.map(definition => definition.term)).toEqual(['Autorité compétente', 'Identifiant', 'Version'])
+  })
+
+  it('names the authority by its label and shows the identifier as code', () => {
+    expect(summaryValues(exampleRecord, 'Autorité compétente')).toEqual([
+      { label: 'Ministère de l\'Agriculture', href: 'https://github.com/betagouv/prestagri#organisation' },
+    ])
+    expect(summaryValues(exampleRecord, 'Identifiant')).toEqual([
+      { label: 'prestagri-aide-scolarite', code: true },
+    ])
+  })
+
   it.each([
     ['2026-01-01', '2026-12-31', 'Du 1er janvier 2026 au 31 décembre 2026'],
     ['2026-01-01', null, 'Depuis le 1er janvier 2026'],
     [null, '2026-12-31', 'Jusqu\'au 31 décembre 2026'],
-    [null, null, null],
   ])('describes the validity from %s to %s', (validFrom, validThrough, validity) => {
-    expect(toRecordDetail({ ...exampleRecord, 'cprmv:validFrom': validFrom, 'cprmv:validUntil': validThrough }).validity).toBe(validity)
+    expect(summaryValues({ ...exampleRecord, 'cprmv:validFrom': validFrom, 'cprmv:validUntil': validThrough }, 'Validité')).toEqual([
+      { label: validity },
+    ])
   })
 
-  it('shortens the source commit to seven characters', () => {
-    expect(toRecordDetail(exampleRecord).source).toEqual({
-      repository: { label: 'https://github.com/betagouv/prestagri', href: 'https://github.com/betagouv/prestagri' },
-      commit: '478b3cc',
-    })
+  it('links the commit of a GitHub repository to its tree, under its first seven characters', () => {
+    expect(summaryValues(exampleRecord, 'Code source')).toEqual([
+      { label: 'github.com/betagouv/prestagri', href: 'https://github.com/betagouv/prestagri' },
+      { label: '478b3cc', code: true, href: 'https://github.com/betagouv/prestagri/tree/478b3cc2ab28299c73b94fdd192b0559ae5873b8' },
+    ])
+  })
+
+  it.each([
+    'https://github.com/betagouv/prestagri/',
+    'https://github.com/betagouv/prestagri.git',
+  ])('links the commit of %s to the tree of the repository', (repository) => {
+    expect(summaryValues({ ...exampleRecord, 'dct:source': repository }, 'Code source')?.[1]?.href)
+      .toBe('https://github.com/betagouv/prestagri/tree/478b3cc2ab28299c73b94fdd192b0559ae5873b8')
+  })
+
+  it.each([
+    'https://gitlab.example/group/rules',
+    'https://github.com/betagouv/prestagri/tree/main',
+  ])('shows the commit of %s as text', (repository) => {
+    expect(summaryValues({ ...exampleRecord, 'dct:source': repository }, 'Code source')?.[1]).toEqual({ label: '478b3cc', code: true })
   })
 
   it('shows the legal resources in the order of the record, without a link for an address outside the web', () => {
@@ -106,21 +204,22 @@ describe('toRecordDetail', () => {
     expect(toRecordDetail(exampleRecord).legalResources).toEqual([])
   })
 
-  it('leaves out the source when the record has none', () => {
-    expect(toRecordDetail({ ...exampleRecord, 'dct:source': null, 'source_commit': null }).source).toBeNull()
-  })
-
   it.each([
     'javascript:alert(1)',
     'data:text/html,test',
     'not a url',
   ])('shows %s as text, without a link', (url) => {
-    const detail = toRecordDetail({
+    const record = {
       ...exampleRecord,
       'cv:hasCompetentAuthority': { ...exampleRecord['cv:hasCompetentAuthority'], '@id': url },
       'dct:source': url,
-    })
-    expect(detail.authority).toEqual({ label: url, href: null })
-    expect(detail.source?.repository).toEqual({ label: url, href: null })
+      'source_commit': null,
+    }
+    expect(summaryValues(record, 'Autorité compétente')).toEqual([
+      { label: 'Ministère de l\'Agriculture' },
+    ])
+    expect(summaryValues(record, 'Code source')).toEqual([
+      { label: url },
+    ])
   })
 })

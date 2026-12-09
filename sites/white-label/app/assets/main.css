@@ -5,8 +5,11 @@
   --color-text-muted: #5c5c5c;
   --color-link: #1f4e8c;
   --color-border: #d6d6d6;
+  --color-success: #1b6b3a;
+  --color-success-background: #e2f4e7;
   --font-size-small: 0.875rem;
   --font-size-large: 1.25rem;
+  --font-size-heading: 1.5rem;
   --font-size-title: 2rem;
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -32,18 +35,6 @@ h1 {
   margin: 0 0 var(--space-3);
   font-size: var(--font-size-title);
   line-height: 1.25;
-}
-
-dt {
-  font-weight: 600;
-}
-
-dd {
-  margin: 0 0 var(--space-2);
-}
-
-dd:has(+ dd) {
-  margin-bottom: 0;
 }
 
 .container {

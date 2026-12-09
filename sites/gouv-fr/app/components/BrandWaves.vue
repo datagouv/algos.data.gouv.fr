@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Waves taken from https://github.com/betagouv/aides-simplifiees-app/blob/93a0636571c090fdb59895197a8ceba55c58bdf6/inertia/components/layout/BrandBackgroundTexture.vue
-// The container queries below choose the wave set and its height from the height of the band.
+// The container queries below choose the wave set and its height from the height of the element that the waves fill.
+const { tone = 'colored' } = defineProps<{ tone?: 'colored' | 'subtle' }>()
+
 const WAVES_WIDTH = 1920
 
 const waveSets = [
@@ -46,6 +48,7 @@ const waveSets = [
 <template>
   <div
     class="waves"
+    :class="`waves--${tone}`"
     aria-hidden="true"
   >
     <div class="waves-layout">
@@ -85,6 +88,15 @@ const waveSets = [
   bottom: 0;
   width: calc(100% + (v-bind(WAVES_WIDTH) * 1px - 100%) * var(--crop-ratio));
   container-type: size;
+  mix-blend-mode: darken;
+}
+
+.waves--colored {
+  opacity: 0.8;
+}
+
+.waves--subtle {
+  opacity: 0.25;
 }
 
 .waves-layout,

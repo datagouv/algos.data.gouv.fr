@@ -6,7 +6,7 @@ defineProps<UiPageHeaderProps>()
 
 <template>
   <div class="page-header fr-background-alt--blue-france">
-    <BrandWaves class="page-header-waves" />
+    <BrandWaves />
     <div
       class="page-header-content fr-container fr-pb-6w"
       :class="{ 'fr-pt-6w': !breadcrumb }"
@@ -31,11 +31,6 @@ defineProps<UiPageHeaderProps>()
 <style scoped>
 .page-header {
   position: relative;
-}
-
-.page-header-waves {
-  opacity: 0.8;
-  mix-blend-mode: darken;
 }
 
 .page-header-content {
