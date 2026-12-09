@@ -11,7 +11,21 @@ function toLabel(tag: string | UiLabel): UiLabel {
 </script>
 
 <template>
-  <ul class="card-list">
+  <div
+    v-if="cards.length === 0 && empty"
+    class="card-list-empty"
+  >
+    <p class="card-list-empty-title">
+      {{ empty.title }}
+    </p>
+    <p class="card-list-empty-text">
+      {{ empty.text }}
+    </p>
+  </div>
+  <ul
+    v-else
+    class="card-list"
+  >
     <li
       v-for="card in cards"
       :key="card.to"
@@ -95,6 +109,21 @@ function toLabel(tag: string | UiLabel): UiLabel {
 </template>
 
 <style scoped>
+.card-list-empty {
+  padding: var(--space-3);
+  background: var(--color-background-alt);
+}
+
+.card-list-empty-title {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+  font-size: var(--font-size-large);
+}
+
+.card-list-empty-text {
+  margin: 0;
+}
+
 .card-list,
 .card-features,
 .card-badges {

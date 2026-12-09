@@ -23,13 +23,12 @@ export function facetLabel(record: RegistryRecord, facet: Facet): string {
 }
 
 export function toFacetValues(record: RegistryRecord): Record<string, string> {
-  return Object.fromEntries(FACETS.map(facet => [facet, FACET_READERS[facet](record).value]))
+  return Object.fromEntries(FACETS.map(facet => [FACET_LABELS[facet].name, FACET_READERS[facet](record).value]))
 }
 
 export function toFilters(records: RegistryRecord[]): UiFilter[] {
   return FACETS
     .map(facet => ({
-      name: facet,
       ...FACET_LABELS[facet],
       options: toOptions(records, facet),
     }))

@@ -2,7 +2,9 @@
 import type { UiFilterSelection, UiFiltersProps } from '#layers/web/shared/types/ui'
 
 defineProps<UiFiltersProps>()
+const emit = defineEmits<{ clear: [] }>()
 const selection = defineModel<UiFilterSelection>({ required: true })
+const search = defineModel<string>('search', { default: '' })
 const id = useId()
 const open = ref(false)
 
@@ -24,11 +26,47 @@ function choose(name: string, value: string) {
       @click="open = !open"
     >
       {{ open ? 'Masquer les filtres' : 'Afficher les filtres' }}
+      <span v-if="activeCount">
+        ({{ activeCount }}<span class="visually-hidden"> {{ activeCount > 1 ? 'filtres actifs' : 'filtre actif' }}</span>)
+      </span>
     </button>
     <div
       :id="`${id}-filters`"
       :class="{ 'filters-list--closed': !open }"
     >
+      <!-- no form: nothing is submitted, the list follows each character -->
+      <div
+        v-if="searchField"
+        role="search"
+        class="filters-search"
+      >
+        <label
+          class="filters-search-label"
+          :for="`${id}-search`"
+        >
+          {{ searchField.label }}
+        </label>
+        <input
+          :id="`${id}-search`"
+          v-model="search"
+          class="filters-search-input"
+          type="search"
+          :placeholder="searchField.placeholder"
+        >
+      </div>
+      <div class="filters-refine">
+        <p class="filters-refine-title">
+          Affiner
+        </p>
+        <button
+          v-if="activeCount"
+          type="button"
+          class="filters-clear"
+          @click="emit('clear')"
+        >
+          Tout effacer ({{ activeCount }})
+        </button>
+      </div>
       <fieldset
         v-for="filter in filters"
         :key="filter.name"
@@ -79,6 +117,48 @@ function choose(name: string, value: string) {
   background: var(--color-background);
   color: inherit;
   font: inherit;
+}
+
+.filters-search-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+}
+
+.filters-search-input {
+  width: 100%;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: inherit;
+  font: inherit;
+}
+
+.filters-refine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filters-refine-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--font-size-small);
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.filters-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--font-size-small);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .filter {

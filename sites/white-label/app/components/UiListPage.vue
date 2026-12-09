@@ -65,7 +65,10 @@ defineProps<UiListPageProps>()
     top: 0;
     align-self: start;
     max-height: 100vh;
+    /* a column that scrolls clips what overflows it: the padding holds the focus outline of its controls */
+    margin-left: -0.25rem;
     padding-right: var(--space-1);
+    padding-left: 0.25rem;
     overflow-y: auto;
   }
 }

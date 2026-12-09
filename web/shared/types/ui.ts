@@ -24,6 +24,7 @@ export interface UiCard {
 
 export interface UiCardListProps {
   cards: UiCard[]
+  empty?: { title: string, text: string }
 }
 
 export interface UiFilterOption {
@@ -46,9 +47,12 @@ export interface UiCountedFilter extends Omit<UiFilter, 'options'> {
   options: UiCountedOption[]
 }
 
+// models: default (the selection), search (the searched text); emits clear
 export interface UiFiltersProps {
   label: string
   filters: UiCountedFilter[]
+  searchField?: { label: string, placeholder?: string }
+  activeCount?: number
 }
 
 export type UiFilterSelection = Record<string, string>
@@ -56,6 +60,33 @@ export type UiFilterSelection = Record<string, string>
 export interface UiFilterableCard {
   card: UiCard
   values: Record<string, string>
+  text?: string
+  ranks?: Record<string, number>
+}
+
+export interface UiSortOption {
+  value: string
+  label: string
+}
+
+export interface UiListCriteria {
+  selection: UiFilterSelection
+  search: string
+  sort: string
+}
+
+export interface UiActiveFilter {
+  name: string
+  label: string
+}
+
+// model: sort; emits remove(name)
+export interface UiListToolbarProps {
+  count: number
+  countLabel: string
+  sortLabel: string
+  sorts: UiSortOption[]
+  active: UiActiveFilter[]
 }
 
 export interface UiBreadcrumbProps {

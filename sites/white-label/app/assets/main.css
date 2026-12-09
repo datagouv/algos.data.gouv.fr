@@ -45,6 +45,15 @@ h1 {
   padding: var(--space-4) var(--space-2);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .badge {
   display: inline-flex;
   gap: 0.25rem;

@@ -37,8 +37,8 @@ describe('toFilters', () => {
       taxRule,
       { ...prestagri, 'dct:identifier': 'prestagri-quotient-familial' },
     ])
-    expect(filters.find(filter => filter.name === 'cv:thematicArea')).toEqual({
-      name: 'cv:thematicArea',
+    expect(filters.find(filter => filter.name === 'domaine')).toEqual({
+      name: 'domaine',
       label: 'Domaine',
       allLabel: 'Tous les domaines',
       options: [
@@ -55,13 +55,13 @@ describe('toFilters', () => {
       'cv:hasCompetentAuthority': { '@id': 'https://example.org/autre-depot#organisation', 'skos:prefLabel': 'Ministère de l\'Agriculture' },
     }
     const filters = toFilters([prestagri, sameAuthority, passCulture])
-    expect(filters.find(filter => filter.name === 'cv:hasCompetentAuthority')?.options).toEqual([
+    expect(filters.find(filter => filter.name === 'organisme')?.options).toEqual([
       { value: 'Ministère de l\'Agriculture', label: 'Ministère de l\'Agriculture' },
       { value: 'Ministère de la Culture', label: 'Ministère de la Culture' },
     ])
   })
 
   it('gives no filter for a facet with a single value in the records, and the authority last', () => {
-    expect(toFilters([prestagri, passCulture]).map(filter => filter.name)).toEqual(['cv:thematicArea', 'cprmv:method', 'cv:hasCompetentAuthority'])
+    expect(toFilters([prestagri, passCulture]).map(filter => filter.name)).toEqual(['domaine', 'moteur', 'organisme'])
   })
 })
