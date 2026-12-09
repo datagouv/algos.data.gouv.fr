@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UiCardListProps, UiIcon, UiLabel } from '#layers/web/shared/types/ui'
+import { DsfrCallout } from '@gouvminint/vue-dsfr'
 
 defineProps<UiCardListProps>()
 
@@ -25,7 +26,17 @@ function toLabel(tag: string | UiLabel): UiLabel {
 </script>
 
 <template>
-  <ul class="card-list fr-raw-list">
+  <DsfrCallout
+    v-if="cards.length === 0 && empty"
+    :title="empty.title"
+    :content="empty.text"
+    title-tag="p"
+    accent="brown-caramel"
+  />
+  <ul
+    v-else
+    class="card-list fr-raw-list"
+  >
     <li
       v-for="card in cards"
       :key="card.to"

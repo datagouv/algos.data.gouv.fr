@@ -3,7 +3,9 @@ import type { UiFilterSelection, UiFiltersProps } from '#layers/web/shared/types
 import { DsfrRadioButton, DsfrRadioButtonSet } from '@gouvminint/vue-dsfr'
 
 defineProps<UiFiltersProps>()
+const emit = defineEmits<{ clear: [] }>()
 const selection = defineModel<UiFilterSelection>({ required: true })
+const search = defineModel<string>('search', { default: '' })
 const id = useId()
 const open = ref(false)
 
@@ -25,11 +27,59 @@ function choose(name: string, value: string) {
       @click="open = !open"
     >
       {{ open ? 'Masquer les filtres' : 'Afficher les filtres' }}
+      <span
+        v-if="activeCount"
+        class="fr-badge fr-badge--sm fr-badge--blue-cumulus fr-ml-1w"
+      >
+        {{ activeCount }}
+        <span class="fr-sr-only">{{ activeCount > 1 ? 'filtres actifs' : 'filtre actif' }}</span>
+      </span>
     </button>
     <div
       :id="`${id}-filters`"
       :class="{ 'filters-list--closed': !open }"
     >
+      <!-- no form: nothing is submitted, the list follows each character -->
+      <div
+        v-if="searchField"
+        role="search"
+      >
+        <label
+          class="filters-search-label fr-label"
+          :for="`${id}-search`"
+        >
+          {{ searchField.label }}
+        </label>
+        <div class="fr-search-bar">
+          <input
+            :id="`${id}-search`"
+            v-model="search"
+            class="fr-input"
+            type="search"
+            :placeholder="searchField.placeholder"
+          >
+          <button
+            type="button"
+            class="fr-btn"
+            title="Rechercher"
+          >
+            Rechercher
+          </button>
+        </div>
+      </div>
+      <div class="filters-refine">
+        <p class="filters-refine-title">
+          Affiner
+        </p>
+        <button
+          v-if="activeCount"
+          type="button"
+          class="fr-link fr-link--sm"
+          @click="emit('clear')"
+        >
+          Tout effacer ({{ activeCount }})
+        </button>
+      </div>
       <!-- DsfrRadioButtonSet forwards its model to its options prop only, so each button of the slot is bound here -->
       <DsfrRadioButtonSet
         v-for="filter in filters"
@@ -72,6 +122,28 @@ function choose(name: string, value: string) {
 <style scoped>
 .filters-toggle {
   display: none;
+}
+
+.filters-search-label {
+  margin-bottom: 0.375rem;
+  font-weight: 700;
+}
+
+.filters-refine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+
+.filters-refine-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
 }
 
 .filters-option {
