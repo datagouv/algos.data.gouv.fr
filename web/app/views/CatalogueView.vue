@@ -10,6 +10,7 @@ useHead({ title: catalogue.value.title })
 
 const selection = ref<UiFilterSelection>({})
 const cards = computed(() => selectCards(catalogue.value?.cards ?? [], selection.value))
+const filters = computed(() => countOptions(catalogue.value?.filters ?? [], catalogue.value?.cards ?? [], selection.value))
 const status = computed(() => {
   if (cards.value.length === 0) {
     return 'Aucune règle ne correspond aux filtres choisis.'
@@ -25,10 +26,10 @@ const status = computed(() => {
     <UiPageHeader :title="catalogue.title" />
     <UiPageBody>
       <UiFilters
-        v-if="catalogue.filters.length > 0"
+        v-if="filters.length > 0"
         v-model="selection"
         label="Filtrer les règles"
-        :filters="catalogue.filters"
+        :filters="filters"
       />
       <p role="status">
         {{ status }}

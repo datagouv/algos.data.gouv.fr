@@ -27,9 +27,17 @@ export interface UiFilter {
   options: UiFilterOption[]
 }
 
+export interface UiCountedOption extends UiFilterOption {
+  count: number
+}
+
+export interface UiCountedFilter extends Omit<UiFilter, 'options'> {
+  options: UiCountedOption[]
+}
+
 export interface UiFiltersProps {
   label: string
-  filters: UiFilter[]
+  filters: UiCountedFilter[]
 }
 
 export type UiFilterSelection = Record<string, string>
