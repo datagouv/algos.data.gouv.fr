@@ -61,7 +61,7 @@ describe('toFilters', () => {
     ])
   })
 
-  it('gives no filter for a facet with a single value in the records', () => {
-    expect(toFilters([prestagri, passCulture]).map(filter => filter.name)).toEqual(['cv:thematicArea', 'cv:hasCompetentAuthority', 'cprmv:method'])
+  it('gives no filter for a facet with a single value in the records, and the authority last', () => {
+    expect(toFilters([prestagri, passCulture]).map(filter => filter.name)).toEqual(['cv:thematicArea', 'cprmv:method', 'cv:hasCompetentAuthority'])
   })
 })

@@ -10,7 +10,13 @@ const FACET_READERS: Record<Facet, (record: RegistryRecord) => UiFilterOption> =
   'source_openness': record => ({ value: record.source_openness, label: SOURCE_OPENNESS_LABELS[record.source_openness] }),
 }
 
-const FACETS = Object.keys(FACET_READERS) as Facet[]
+// the authority comes last: it has one option per record at most
+const FACETS: Facet[] = [
+  'cv:thematicArea',
+  'cprmv:method',
+  'source_openness',
+  'cv:hasCompetentAuthority',
+]
 
 export function facetLabel(record: RegistryRecord, facet: Facet): string {
   return FACET_READERS[facet](record).label
