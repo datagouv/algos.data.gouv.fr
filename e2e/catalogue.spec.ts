@@ -29,3 +29,22 @@ test('the filters of the catalogue restrict the cards, combine and count the car
   await engines.locator('label', { hasText: 'Tous les moteurs' }).click()
   await expect(cards).toHaveCount(3)
 })
+
+test('on a phone, a button shows the filters of the catalogue', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  const main = page.getByRole('main')
+  const areas = main.getByRole('group', { name: 'Domaine' })
+  const toggle = main.getByRole('button', { name: /les filtres$/ })
+  await expect(areas).toBeHidden()
+
+  // the generated page answers the button once Vue has hydrated it
+  await expect(async () => {
+    if (await toggle.getAttribute('aria-expanded') !== 'true') {
+      await toggle.click()
+    }
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true', { timeout: 500 })
+  }).toPass()
+  await expect(areas).toBeVisible()
+  expect(await findViolations(page)).toEqual([])
+})

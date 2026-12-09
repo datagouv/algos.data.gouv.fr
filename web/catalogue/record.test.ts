@@ -81,6 +81,7 @@ describe('toCataloguePage', () => {
   it('titles the catalogue and shows a card per record', () => {
     expect(toCataloguePage([exampleRecord])).toEqual({
       title: 'Catalogue d\'algorithmes publics',
+      lead: expect.stringMatching(/^Les règles de calcul/),
       filters: [],
       cards: [
         {

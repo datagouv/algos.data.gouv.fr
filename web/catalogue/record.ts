@@ -7,6 +7,7 @@ import { METHOD_BADGE_LABELS, SOURCE_OPENNESS_BADGE_LABELS, SOURCE_OPENNESS_TONE
 
 export interface CataloguePage {
   title: string
+  lead: string
   filters: UiFilter[]
   cards: UiFilterableCard[]
 }
@@ -29,6 +30,8 @@ export interface RecordDetail {
 }
 
 const CATALOGUE_TITLE = 'Catalogue d\'algorithmes publics'
+
+const CATALOGUE_LEAD = 'Les règles de calcul des droits et des services publics, chacune décrite par une fiche.'
 
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
 
@@ -60,6 +63,7 @@ export function toRecordCard(record: RegistryRecord): UiCard {
 export function toCataloguePage(records: RegistryRecord[]): CataloguePage {
   return {
     title: CATALOGUE_TITLE,
+    lead: CATALOGUE_LEAD,
     filters: toFilters(records),
     cards: records.map(record => ({
       card: toRecordCard(record),

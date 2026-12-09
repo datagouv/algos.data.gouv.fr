@@ -75,6 +75,12 @@ export interface UiBadge {
   tone: 'neutral' | 'success' | 'warning' | 'muted'
 }
 
+// slots: aside (side column), default (main column)
+export interface UiListPageProps {
+  title: string
+  lead?: string
+}
+
 // slots: default (main column), aside (side column)
 export interface UiDetailPageProps {
   title: string

@@ -13,7 +13,7 @@ const cards = computed(() => selectCards(catalogue.value?.cards ?? [], selection
 const filters = computed(() => countOptions(catalogue.value?.filters ?? [], catalogue.value?.cards ?? [], selection.value))
 const status = computed(() => {
   if (cards.value.length === 0) {
-    return 'Aucune règle ne correspond aux filtres choisis.'
+    return 'Aucune règle'
   }
   return cards.value.length === 1
     ? '1 règle'
@@ -22,19 +22,24 @@ const status = computed(() => {
 </script>
 
 <template>
-  <template v-if="catalogue">
-    <UiPageHeader :title="catalogue.title" />
-    <UiPageBody>
+  <UiListPage
+    v-if="catalogue"
+    :title="catalogue.title"
+    :lead="catalogue.lead"
+  >
+    <template
+      v-if="filters.length > 0"
+      #aside
+    >
       <UiFilters
-        v-if="filters.length > 0"
         v-model="selection"
         label="Filtrer les règles"
         :filters="filters"
       />
-      <p role="status">
-        {{ status }}
-      </p>
-      <UiCardList :cards="cards" />
-    </UiPageBody>
-  </template>
+    </template>
+    <p role="status">
+      {{ status }}
+    </p>
+    <UiCardList :cards="cards" />
+  </UiListPage>
 </template>
