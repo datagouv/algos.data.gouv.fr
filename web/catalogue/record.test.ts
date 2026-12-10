@@ -65,14 +65,15 @@ describe('toRecordCard', () => {
   })
 
   it.each([
-    ['2026-06-26', '2026-01-10', 'v0.1.0 · maj 26 juin 2026'],
-    [null, '2026-07-07', 'v0.1.0 · maj 7 juil. 2026'],
-  ])('notes the version, then the date of the last update %s, or of the creation %s', (modified, created, note) => {
+    ['2026-06-26', '2026-01-10', 'v0.1.0 · mise à jour le 26\u00A0juin\u00A02026'],
+    [null, '2026-07-07', 'v0.1.0 · créée le 7\u00A0juillet\u00A02026'],
+    [null, '2026-07-01', 'v0.1.0 · créée le 1er\u00A0juillet\u00A02026'],
+  ])('notes the version, then the date of the last update %s, or else of the creation %s', (modified, created, note) => {
     expect(toRecordCard({ ...exampleRecord, 'dct:modified': modified, 'dct:created': created }).note).toBe(note)
   })
 
   it('notes the date alone for a version that is not a number, and nothing without version nor date', () => {
-    expect(toRecordCard({ ...exampleRecord, 'schema:version': 'latest', 'dct:modified': '2026-06-26' }).note).toBe('maj 26 juin 2026')
+    expect(toRecordCard({ ...exampleRecord, 'schema:version': 'latest', 'dct:modified': '2026-06-26' }).note).toBe('mise à jour le 26\u00A0juin\u00A02026')
     expect(toRecordCard({ ...exampleRecord, 'schema:version': 'latest' })).not.toHaveProperty('note')
   })
 })
@@ -211,6 +212,13 @@ describe('toRecordDetail', () => {
       { label: 'aide-scolarite' },
       { label: 'quotient-familial' },
     ])
+  })
+
+  it('dates the record by its creation when it gives no update', () => {
+    expect(summaryValues({ ...exampleRecord, 'dct:created': '2026-10-21' }, 'Date de création')).toEqual([
+      { label: '21 octobre 2026' },
+    ])
+    expect(summaryValues({ ...exampleRecord, 'dct:created': '2026-10-21' }, 'Dernière mise à jour')).toBeUndefined()
   })
 
   it('leaves the empty fields of the record out of the summary', () => {

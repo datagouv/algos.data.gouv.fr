@@ -40,9 +40,11 @@ const WEB_PROTOCOLS = new Set(['http:', 'https:'])
 // the address of a repository, without the .git suffix or the final slash that may follow it
 const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/
 
-const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
+const CHANGE_NOTES = { modified: 'mise à jour le', created: 'créée le' }
 
-const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' })
+const CHANGE_TERMS = { modified: 'Dernière mise à jour', created: 'Date de création' }
+
+const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
 
 export function toRecordCard(record: RegistryRecord): UiCard {
   return {
@@ -136,14 +138,14 @@ function toFeatures(record: RegistryRecord): UiLabel[] {
 }
 
 function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
-  const date = lastChange(record)
+  const change = lastChange(record)
   const parts = [
     /^\d/.test(record['schema:version'])
       ? `v${record['schema:version']}`
       : null,
-    date === null
+    change === null
       ? null
-      : `maj ${SHORT_DATE_FORMAT.format(new Date(date))}`,
+      : `${CHANGE_NOTES[change.kind]} ${unbreakable(formatDate(change.date) ?? '')}`,
   ].filter(part => part !== null)
   return parts.length === 0
     ? {}
@@ -153,6 +155,7 @@ function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
 }
 
 function toSummary(record: RegistryRecord): UiDefinition[] {
+  const change = lastChange(record)
   const authority = record['cv:hasCompetentAuthority']
   return [
     {
@@ -184,8 +187,8 @@ function toSummary(record: RegistryRecord): UiDefinition[] {
       values: (record['dct:subject'] ?? []).flatMap(textValues),
     },
     {
-      term: 'Dernière mise à jour',
-      values: textValues(formatDate(lastChange(record))),
+      term: CHANGE_TERMS[change?.kind ?? 'modified'],
+      values: textValues(formatDate(change?.date ?? null)),
     },
   ].filter(definition => definition.values.length > 0)
 }
@@ -258,6 +261,11 @@ function describeValidity(from: string | null, to: string | null): string | null
     return `Jusqu'au ${formatDate(to)}`
   }
   return null
+}
+
+// the narrow column of a card wraps its note: a date stays on one line
+function unbreakable(text: string): string {
+  return text.replaceAll(' ', '\u00A0')
 }
 
 function formatDate(date: string | null): string | null {
