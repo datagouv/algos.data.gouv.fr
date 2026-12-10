@@ -154,3 +154,11 @@ export interface UiField {
 export interface UiFieldListProps {
   fields: UiField[]
 }
+
+export type UiCodeLanguage = 'json'
+
+export interface UiCodeBlockProps {
+  code: string
+  language: UiCodeLanguage
+  label: string
+}

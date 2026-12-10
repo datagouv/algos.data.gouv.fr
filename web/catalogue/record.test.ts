@@ -184,6 +184,28 @@ describe('toRecordDetail', () => {
     expect(detail.outputs.map(field => field.name)).toEqual(['amount'])
   })
 
+  it('gives the sample input as JSON indented by two spaces, as a list too, without escaping its HTML', () => {
+    expect(toRecordDetail({
+      ...exampleRecord,
+      sample_input: {
+        texte: '<b>gras</b>',
+        liste: [1, true, null],
+      },
+    }).sampleInput).toBe('{\n  "texte": "<b>gras</b>",\n  "liste": [\n    1,\n    true,\n    null\n  ]\n}')
+    expect(toRecordDetail({
+      ...exampleRecord,
+      sample_input: [
+        { age: 18 },
+      ],
+    }).sampleInput).toBe('[\n  {\n    "age": 18\n  }\n]')
+  })
+
+  it('gives no sample input for a record whose sample input is null or missing', () => {
+    expect(toRecordDetail({ ...exampleRecord, sample_input: null }).sampleInput).toBeNull()
+    expect(exampleRecord).not.toHaveProperty('sample_input')
+    expect(toRecordDetail(exampleRecord).sampleInput).toBeNull()
+  })
+
   it('lists no input and no output for a record without schema', () => {
     expect(toRecordDetail(exampleRecord)).toMatchObject({ inputs: [], outputs: [] })
   })

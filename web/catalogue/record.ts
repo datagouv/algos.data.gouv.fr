@@ -26,6 +26,7 @@ export interface RecordDetail {
   badges: UiBadge[]
   description: string
   inputs: UiField[]
+  sampleInput: string | null
   outputs: UiField[]
   legalResources: ExternalLink[]
   summary: UiDefinition[]
@@ -100,10 +101,18 @@ export function toRecordDetail(record: RegistryRecord): RecordDetail {
     badges: toBadges(record),
     description: record['dct:description'].fr,
     inputs: toFields(record.input_schema),
+    sampleInput: toSampleInput(record),
     outputs: toFields(record.output_schema),
     legalResources: (record['cprmv:isBasedOn'] ?? []).map(resource => externalLink(resource['schema:url'], resource['eli:title'])),
     summary: toSummary(record),
   }
+}
+
+function toSampleInput(record: RegistryRecord): string | null {
+  const sample = record.sample_input ?? null
+  return sample === null
+    ? null
+    : JSON.stringify(sample, null, 2)
 }
 
 function toBadges(record: RegistryRecord): UiBadge[] {

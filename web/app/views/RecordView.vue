@@ -28,6 +28,18 @@ useHead({ title: detail.value.title })
         <UiFieldList :fields="detail.inputs" />
       </UiSection>
       <UiSection
+        v-if="detail.sampleInput"
+        title="Exemple d'entrées"
+      >
+        <!-- the generated page holds the coloured code: the highlighter loads only when the page is rendered in the browser -->
+        <LazyUiCodeBlock
+          hydrate-never
+          :code="detail.sampleInput"
+          language="json"
+          label="Exemple d'entrées, en JSON"
+        />
+      </UiSection>
+      <UiSection
         v-if="detail.outputs.length > 0"
         title="Sorties"
       >
