@@ -37,8 +37,11 @@ const CATALOGUE_LEAD = 'Les règles de calcul des droits et des services publics
 
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
 
-// the address of a repository, without the .git suffix or the final slash that may follow it
-const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/
+// the address of a repository on a forge, without the .git suffix or the final slash, and the path of its tree at a commit
+const FORGES = [
+  { repository: /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/, tree: '/tree/' },
+  { repository: /^https:\/\/gitlab\.[^/]+\/(?:(?!\/-\/).)+?(?=(?:\.git)?\/?$)/, tree: '/-/tree/' },
+]
 
 const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
 
@@ -123,7 +126,7 @@ function toBadges(record: RegistryRecord): UiBadge[] {
 
 function toFeatures(record: RegistryRecord): UiLabel[] {
   const features: UiLabel[] = []
-  if ((record.input_schema ?? record.output_schema ?? null) !== null) {
+  if (toFields(record.input_schema).length + toFields(record.output_schema).length > 0) {
     features.push({ label: 'Entrées et sorties', icon: 'exchange' })
   }
   if (record['dct:source'] !== null) {
@@ -211,16 +214,19 @@ function sourceValues(repository: string | null, commit: string | null): UiDefin
       ]
 }
 
-// GitHub serves the tree of a repository at a commit under /tree/<hash>; any other address keeps the commit as text
+// a repository outside the known forges keeps the commit as text
 function commitValue(repository: string, commit: string): UiDefinitionValue {
   const value = {
     label: commit.slice(0, 7),
     code: true,
   }
-  const [address] = repository.match(GITHUB_REPOSITORY) ?? []
-  return address === undefined
-    ? value
-    : { ...value, href: `${address}/tree/${encodeURIComponent(commit)}` }
+  for (const forge of FORGES) {
+    const [address] = repository.match(forge.repository) ?? []
+    if (address !== undefined) {
+      return { ...value, href: `${address}${forge.tree}${encodeURIComponent(commit)}` }
+    }
+  }
+  return value
 }
 
 export function catalogueBreadcrumb(current: string): UiBreadcrumbProps {

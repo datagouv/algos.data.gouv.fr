@@ -60,6 +60,15 @@ describe('toRecordCard', () => {
     expect(toRecordCard({ ...exampleRecord, 'dct:source': null, 'source_commit': null }).features).toEqual([])
   })
 
+  it('mentions the inputs and outputs only when the page of the record shows a field', () => {
+    const card = toRecordCard({
+      ...exampleRecord,
+      input_schema: { type: 'object' },
+      output_schema: null,
+    })
+    expect(card.features?.map(feature => feature.label)).toEqual(['Code source'])
+  })
+
   it('shows the same badges as the page of the record', () => {
     expect(toRecordCard(exampleRecord).badges).toEqual(toRecordDetail(exampleRecord).badges)
   })
@@ -254,7 +263,16 @@ describe('toRecordDetail', () => {
 
   it.each([
     'https://gitlab.example/group/rules',
+    'https://gitlab.example/group/rules.git',
+  ])('links the commit of the GitLab repository %s to its tree', (repository) => {
+    expect(summaryValues({ ...exampleRecord, 'dct:source': repository }, 'Code source')?.[1]?.href)
+      .toBe('https://gitlab.example/group/rules/-/tree/478b3cc2ab28299c73b94fdd192b0559ae5873b8')
+  })
+
+  it.each([
+    'https://forge.example/group/rules',
     'https://github.com/betagouv/prestagri/tree/main',
+    'https://gitlab.example/group/rules/-/tree/main',
   ])('shows the commit of %s as text', (repository) => {
     expect(summaryValues({ ...exampleRecord, 'dct:source': repository }, 'Code source')?.[1]).toEqual({ label: '478b3cc', code: true })
   })
