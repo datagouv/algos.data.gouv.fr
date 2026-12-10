@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import type { UiFilterSelection } from '../../shared/types/ui'
+import type { UiListCriteria } from '../../shared/types/ui'
+
+const SEARCH_FIELD = { label: 'Rechercher', placeholder: 'Mot-clé, organisme…' }
+
+const EMPTY_LIST = {
+  title: 'Aucune règle ne correspond',
+  text: 'Élargissez les filtres ou effacez la recherche pour retrouver l\'ensemble du catalogue.',
+}
 
 const { data: catalogue, error } = await useFetch('/api/records')
 if (error.value || !catalogue.value) {
@@ -8,32 +15,65 @@ if (error.value || !catalogue.value) {
 
 useHead({ title: catalogue.value.title })
 
-const selection = ref<UiFilterSelection>({})
-const cards = computed(() => selectCards(catalogue.value?.cards ?? [], selection.value))
-const status = computed(() => {
-  if (cards.value.length === 0) {
-    return 'Aucune règle ne correspond aux filtres choisis.'
-  }
-  return cards.value.length === 1
-    ? '1 règle'
-    : `${cards.value.length} règles`
+const route = useRoute()
+const router = useRouter()
+const allFilters = computed(() => catalogue.value?.filters ?? [])
+const sorts = computed(() => catalogue.value?.sorts ?? [])
+const allCards = computed(() => catalogue.value?.cards ?? [])
+
+const criteria = ref<UiListCriteria>(readCriteria({}, allFilters.value, sorts.value))
+const cards = computed(() => selectCards(allCards.value, criteria.value))
+const filters = computed(() => countOptions(allFilters.value, allCards.value, criteria.value))
+const active = computed(() => activeFilters(criteria.value, allFilters.value, search => `« ${search} »`))
+
+// the generated page has no query: the address is read once the page is mounted, then follows the criteria
+onMounted(() => {
+  criteria.value = readCriteria(route.query, allFilters.value, sorts.value)
+  watch(criteria, (value) => {
+    router.replace({
+      query: writeQuery(route.query, value, allFilters.value, sorts.value),
+      hash: route.hash,
+    })
+  }, { deep: true })
 })
+
+function clearAll() {
+  criteria.value = { ...criteria.value, selection: {}, search: '' }
+}
 </script>
 
 <template>
-  <template v-if="catalogue">
-    <UiPageHeader :title="catalogue.title" />
-    <UiPageBody>
+  <UiListPage
+    v-if="catalogue"
+    :title="catalogue.title"
+    :lead="catalogue.lead"
+  >
+    <template
+      v-if="filters.length > 0"
+      #aside
+    >
       <UiFilters
-        v-if="catalogue.filters.length > 0"
-        v-model="selection"
+        v-model="criteria.selection"
+        v-model:search="criteria.search"
         label="Filtrer les règles"
-        :filters="catalogue.filters"
+        :filters="filters"
+        :search-field="SEARCH_FIELD"
+        :active-count="active.length"
+        @clear="clearAll"
       />
-      <p role="status">
-        {{ status }}
-      </p>
-      <UiCardList :cards="cards" />
-    </UiPageBody>
-  </template>
+    </template>
+    <UiListToolbar
+      v-model:sort="criteria.sort"
+      :count="cards.length"
+      :count-label="cards.length > 1 ? 'règles' : 'règle'"
+      sort-label="Trier par"
+      :sorts="sorts"
+      :active="active"
+      @remove="name => criteria = clearFilter(criteria, name)"
+    />
+    <UiCardList
+      :cards="cards"
+      :empty="EMPTY_LIST"
+    />
+  </UiListPage>
 </template>

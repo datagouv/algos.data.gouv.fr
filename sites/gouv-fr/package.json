@@ -16,14 +16,15 @@
   "dependencies": {
     "@datagouv/algos-web": "workspace:*",
     "@gouvfr/dsfr": "~1.15.4",
-    "@gouvminint/vue-dsfr": "^8.21.0",
+    "@gouvminint/vue-dsfr": "^9.2.4",
     "@iconify/vue": "^5.0.5",
     "@jsonforms/core": "3.8.0",
     "@jsonforms/vue": "3.8.0",
-    "@shallowred/formulaires-vue-dsfr": "https://github.com/ShallowRed/formulaires/releases/download/formulaires-vue-dsfr-v0.1.0/shallowred-formulaires-vue-dsfr-0.1.0.tgz",
-    "nuxt": "^4.6.3",
+    "@shallowred/formulaires-vue-dsfr": "https://github.com/ShallowRed/formulaires/releases/download/formulaires-vue-dsfr-v0.1.1/shallowred-formulaires-vue-dsfr-0.1.1.tgz",
+    "nuxt": "^4.7.0",
+    "shiki": "^4.6.1",
     "vue": "^3.5.46",
-    "vue-router": "^5.5.1"
+    "vue-router": "^5.5.3"
   },
   "devDependencies": {
     "typescript": "~6.0.3",

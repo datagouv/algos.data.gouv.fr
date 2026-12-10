@@ -1,26 +1,8 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
 import { describe, expect, it } from 'vitest'
 import { toFilters } from './facets.ts'
+import { exampleRecord as prestagri } from './fixtures/record.ts'
 
-const prestagri: RegistryRecord = {
-  '@id': 'https://regles.data.gouv.fr/regles/ministere-agriculture/prestagri-aide-scolarite',
-  'dct:identifier': 'prestagri-aide-scolarite',
-  'schema:version': '0.1.0',
-  'dct:title': { fr: 'Calcul de l\'aide à la scolarité' },
-  'dct:description': { fr: 'Calcule le montant de l\'aide à la scolarité.' },
-  'cprmv:validFrom': null,
-  'cprmv:validUntil': null,
-  'dct:subject': null,
-  'dct:source': 'https://github.com/betagouv/prestagri',
-  'source_commit': null,
-  'dct:created': null,
-  'dct:modified': null,
-  'cv:hasCompetentAuthority': { '@id': 'https://github.com/betagouv/prestagri#organisation', 'skos:prefLabel': 'Ministère de l\'Agriculture' },
-  'cv:thematicArea': 'solidarity',
-  'cprmv:method': 'catala',
-  'source_openness': 'open',
-  'cprmv:isBasedOn': null,
-}
 const passCulture: RegistryRecord = {
   ...prestagri,
   'dct:identifier': 'openfisca-france-pass-culture',
@@ -37,8 +19,8 @@ describe('toFilters', () => {
       taxRule,
       { ...prestagri, 'dct:identifier': 'prestagri-quotient-familial' },
     ])
-    expect(filters.find(filter => filter.name === 'cv:thematicArea')).toEqual({
-      name: 'cv:thematicArea',
+    expect(filters.find(filter => filter.name === 'domaine')).toEqual({
+      name: 'domaine',
       label: 'Domaine',
       allLabel: 'Tous les domaines',
       options: [
@@ -55,13 +37,13 @@ describe('toFilters', () => {
       'cv:hasCompetentAuthority': { '@id': 'https://example.org/autre-depot#organisation', 'skos:prefLabel': 'Ministère de l\'Agriculture' },
     }
     const filters = toFilters([prestagri, sameAuthority, passCulture])
-    expect(filters.find(filter => filter.name === 'cv:hasCompetentAuthority')?.options).toEqual([
+    expect(filters.find(filter => filter.name === 'organisme')?.options).toEqual([
       { value: 'Ministère de l\'Agriculture', label: 'Ministère de l\'Agriculture' },
       { value: 'Ministère de la Culture', label: 'Ministère de la Culture' },
     ])
   })
 
-  it('gives no filter for a facet with a single value in the records', () => {
-    expect(toFilters([prestagri, passCulture]).map(filter => filter.name)).toEqual(['cv:thematicArea', 'cv:hasCompetentAuthority', 'cprmv:method'])
+  it('gives no filter for a facet with a single value in the records, and the authority last', () => {
+    expect(toFilters([prestagri, passCulture]).map(filter => filter.name)).toEqual(['domaine', 'moteur', 'organisme'])
   })
 })

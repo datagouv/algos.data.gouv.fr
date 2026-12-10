@@ -5,9 +5,16 @@
   --color-text-muted: #5c5c5c;
   --color-link: #1f4e8c;
   --color-border: #d6d6d6;
+  --color-success: #1b6b3a;
+  --color-success-background: #e2f4e7;
+  --color-warning: #6b5a2a;
+  --color-warning-background: #fbf1d4;
+  --font-size-code: 0.75rem;
   --font-size-small: 0.875rem;
   --font-size-large: 1.25rem;
+  --font-size-heading: 1.5rem;
   --font-size-title: 2rem;
+  --radius: 0.25rem;
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;
@@ -34,20 +41,52 @@ h1 {
   line-height: 1.25;
 }
 
-dt {
-  font-weight: 600;
-}
-
-dd {
-  margin: 0 0 var(--space-2);
-}
-
-dd:has(+ dd) {
-  margin-bottom: 0;
-}
-
 .container {
   max-width: var(--width-page);
   margin: 0 auto;
   padding: var(--space-4) var(--space-2);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: baseline;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-alt);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.badge-label {
+  font-weight: 600;
+}
+
+.badge--neutral .badge-qualifier {
+  color: var(--color-text-muted);
+}
+
+.badge--muted {
+  color: var(--color-text-muted);
+}
+
+.badge--success {
+  border-color: var(--color-success-background);
+  background: var(--color-success-background);
+  color: var(--color-success);
+}
+
+.badge--warning {
+  border-color: var(--color-warning-background);
+  background: var(--color-warning-background);
+  color: var(--color-warning);
 }

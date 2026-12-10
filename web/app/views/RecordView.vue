@@ -12,50 +12,59 @@ useHead({ title: detail.value.title })
 
 <template>
   <article v-if="detail">
-    <UiPageHeader
+    <UiDetailPage
       :title="detail.title"
-      :lead="detail.description"
       :breadcrumb="detail.breadcrumb"
-    />
-    <UiPageBody>
-      <dl>
-        <dt>Version</dt>
-        <dd>{{ detail.version }}</dd>
-        <dt>Autorité compétente</dt>
-        <dd>
-          <a v-if="detail.authority.href" :href="detail.authority.href">{{ detail.authority.label }}</a>
-          <span v-else>{{ detail.authority.label }}</span>
-        </dd>
-        <template v-if="detail.legalResources.length > 0">
-          <dt>Base légale</dt>
-          <dd
+      :details="detail.details"
+      :badges="detail.badges"
+    >
+      <UiSection title="Ce que fait cet algorithme">
+        <p>{{ detail.description }}</p>
+      </UiSection>
+      <UiSection
+        v-if="detail.inputs.length > 0"
+        title="Entrées"
+      >
+        <UiFieldList :fields="detail.inputs" />
+      </UiSection>
+      <UiSection
+        v-if="detail.sampleInput"
+        title="Exemple d'entrées"
+      >
+        <!-- the generated page holds the coloured code: the highlighter loads only when the page is rendered in the browser -->
+        <LazyUiCodeBlock
+          hydrate-never
+          :code="detail.sampleInput"
+          language="json"
+          label="Exemple d'entrées, en JSON"
+        />
+      </UiSection>
+      <UiSection
+        v-if="detail.outputs.length > 0"
+        title="Sorties"
+      >
+        <UiFieldList :fields="detail.outputs" />
+      </UiSection>
+      <UiSection
+        v-if="detail.legalResources.length > 0"
+        title="Base légale"
+      >
+        <ul>
+          <li
             v-for="(resource, index) in detail.legalResources"
             :key="index"
           >
             <a v-if="resource.href" :href="resource.href">{{ resource.label }}</a>
             <span v-else>{{ resource.label }}</span>
-          </dd>
-        </template>
-        <template v-if="detail.validity">
-          <dt>Validité</dt>
-          <dd>{{ detail.validity }}</dd>
-        </template>
-        <template v-if="detail.source">
-          <dt>Code source</dt>
-          <dd>
-            <a v-if="detail.source.repository.href" :href="detail.source.repository.href">{{ detail.source.repository.label }}</a>
-            <span v-else>{{ detail.source.repository.label }}</span><span v-if="detail.source.commit">, commit <code>{{ detail.source.commit }}</code></span>
-          </dd>
-        </template>
-        <template v-if="detail.subjects.length > 0">
-          <dt>Thématiques</dt>
-          <dd>{{ detail.subjects.join(', ') }}</dd>
-        </template>
-        <template v-if="detail.updatedOn">
-          <dt>Dernière mise à jour</dt>
-          <dd>{{ detail.updatedOn }}</dd>
-        </template>
-      </dl>
-    </UiPageBody>
+          </li>
+        </ul>
+      </UiSection>
+      <template #aside>
+        <UiDefinitionList
+          title="Informations"
+          :definitions="detail.summary"
+        />
+      </template>
+    </UiDetailPage>
   </article>
 </template>

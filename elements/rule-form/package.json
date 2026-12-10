@@ -13,11 +13,11 @@
   "devDependencies": {
     "@datagouv/algos-site-gouv-fr": "workspace:*",
     "@datagouv/algos-web": "workspace:*",
-    "@gouvminint/vue-dsfr": "^8.21.0",
-    "@shallowred/formulaires-vue-dsfr": "https://github.com/ShallowRed/formulaires/releases/download/formulaires-vue-dsfr-v0.1.0/shallowred-formulaires-vue-dsfr-0.1.0.tgz",
+    "@gouvminint/vue-dsfr": "^9.2.4",
+    "@shallowred/formulaires-vue-dsfr": "https://github.com/ShallowRed/formulaires/releases/download/formulaires-vue-dsfr-v0.1.1/shallowred-formulaires-vue-dsfr-0.1.1.tgz",
     "@vitejs/plugin-vue": "6.0.11",
-    "vite": "8.3.8",
-    "vitest": "^5.1.1",
+    "vite": "8.4.0",
+    "vitest": "^5.1.2",
     "vue": "^3.5.46"
   }
 }

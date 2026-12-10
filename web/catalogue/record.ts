@@ -1,11 +1,16 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
-import type { UiBreadcrumbProps, UiCard, UiFilter, UiFilterableCard } from '../shared/types/ui'
+import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard, UiLabel, UiSortOption } from '../shared/types/ui'
 import { recordPath, routes } from '../routes'
 import { facetLabel, toFacetValues, toFilters } from './facets'
+import { toFields } from './fields'
+import { METHOD_BADGE_LABELS, SOURCE_OPENNESS_BADGE_LABELS, SOURCE_OPENNESS_TONES, THEMATIC_AREA_ICONS } from './labels'
+import { lastChange, SORT_OPTIONS, toRanks } from './sorts'
 
 export interface CataloguePage {
   title: string
+  lead: string
   filters: UiFilter[]
+  sorts: UiSortOption[]
   cards: UiFilterableCard[]
 }
 
@@ -16,22 +21,29 @@ export interface ExternalLink {
 
 export interface RecordDetail {
   title: string
-  description: string
   breadcrumb: UiBreadcrumbProps
-  authority: ExternalLink
+  details: string[]
+  badges: UiBadge[]
+  description: string
+  inputs: UiField[]
+  sampleInput: string | null
+  outputs: UiField[]
   legalResources: ExternalLink[]
-  version: string
-  validity: string | null
-  source: { repository: ExternalLink, commit: string | null } | null
-  subjects: string[]
-  updatedOn: string | null
+  summary: UiDefinition[]
 }
 
 const CATALOGUE_TITLE = 'Catalogue d\'algorithmes publics'
 
+const CATALOGUE_LEAD = 'Les règles de calcul des droits et des services publics, chacune décrite par une fiche.'
+
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
 
+// the address of a repository, without the .git suffix or the final slash that may follow it
+const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/
+
 const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
+
+const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' })
 
 export function toRecordCard(record: RegistryRecord): UiCard {
   return {
@@ -40,43 +52,184 @@ export function toRecordCard(record: RegistryRecord): UiCard {
     to: recordPath(record['dct:identifier']),
     detail: record['cv:hasCompetentAuthority']['skos:prefLabel'],
     tags: [
-      facetLabel(record, 'cv:thematicArea'),
-      facetLabel(record, 'cprmv:method'),
-      facetLabel(record, 'source_openness'),
+      {
+        label: facetLabel(record, 'cv:thematicArea'),
+        icon: THEMATIC_AREA_ICONS[record['cv:thematicArea']],
+      },
     ],
+    features: toFeatures(record),
+    badges: toBadges(record),
+    ...toNote(record),
   }
 }
 
 export function toCataloguePage(records: RegistryRecord[]): CataloguePage {
+  const ranks = toRanks(records)
   return {
     title: CATALOGUE_TITLE,
+    lead: CATALOGUE_LEAD,
     filters: toFilters(records),
-    cards: records.map(record => ({
+    sorts: SORT_OPTIONS,
+    cards: records.map((record, index) => ({
       card: toRecordCard(record),
       values: toFacetValues(record),
+      text: toSearchedText(record),
+      ranks: ranks[index],
     })),
   }
+}
+
+function toSearchedText(record: RegistryRecord): string {
+  return [
+    record['dct:title'].fr,
+    record['dct:description'].fr,
+    record['cv:hasCompetentAuthority']['skos:prefLabel'],
+    facetLabel(record, 'cv:thematicArea'),
+    ...(record['dct:subject'] ?? []),
+  ].join(' ')
 }
 
 export function toRecordDetail(record: RegistryRecord): RecordDetail {
   const title = record['dct:title'].fr
   return {
     title,
-    description: record['dct:description'].fr,
     breadcrumb: catalogueBreadcrumb(title),
-    authority: externalLink(record['cv:hasCompetentAuthority']['@id']),
+    details: [
+      record['cv:hasCompetentAuthority']['skos:prefLabel'],
+      facetLabel(record, 'cv:thematicArea'),
+    ],
+    badges: toBadges(record),
+    description: record['dct:description'].fr,
+    inputs: toFields(record.input_schema),
+    sampleInput: toSampleInput(record),
+    outputs: toFields(record.output_schema),
     legalResources: (record['cprmv:isBasedOn'] ?? []).map(resource => externalLink(resource['schema:url'], resource['eli:title'])),
-    version: record['schema:version'],
-    validity: describeValidity(record['cprmv:validFrom'], record['cprmv:validUntil']),
-    source: record['dct:source'] === null
-      ? null
-      : {
-          repository: externalLink(record['dct:source']),
-          commit: record.source_commit?.slice(0, 7) ?? null,
-        },
-    subjects: record['dct:subject'] ?? [],
-    updatedOn: formatDate(record['dct:modified'] ?? record['dct:created']),
+    summary: toSummary(record),
   }
+}
+
+function toSampleInput(record: RegistryRecord): string | null {
+  const sample = record.sample_input ?? null
+  return sample === null
+    ? null
+    : JSON.stringify(sample, null, 2)
+}
+
+function toBadges(record: RegistryRecord): UiBadge[] {
+  return [
+    {
+      qualifier: 'code',
+      label: SOURCE_OPENNESS_BADGE_LABELS[record.source_openness],
+      tone: SOURCE_OPENNESS_TONES[record.source_openness],
+    },
+    {
+      qualifier: 'moteur',
+      label: METHOD_BADGE_LABELS[record['cprmv:method']],
+      tone: 'neutral',
+    },
+  ]
+}
+
+function toFeatures(record: RegistryRecord): UiLabel[] {
+  const features: UiLabel[] = []
+  if ((record.input_schema ?? record.output_schema ?? null) !== null) {
+    features.push({ label: 'Entrées et sorties', icon: 'exchange' })
+  }
+  if (record['dct:source'] !== null) {
+    features.push({ label: 'Code source', icon: 'code' })
+  }
+  if ((record['cprmv:isBasedOn'] ?? []).length > 0) {
+    features.push({ label: 'Base légale', icon: 'scales' })
+  }
+  return features
+}
+
+function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
+  const date = lastChange(record)
+  const parts = [
+    /^\d/.test(record['schema:version'])
+      ? `v${record['schema:version']}`
+      : null,
+    date === null
+      ? null
+      : `maj ${SHORT_DATE_FORMAT.format(new Date(date))}`,
+  ].filter(part => part !== null)
+  return parts.length === 0
+    ? {}
+    : {
+        note: parts.join(' · '),
+      }
+}
+
+function toSummary(record: RegistryRecord): UiDefinition[] {
+  const authority = record['cv:hasCompetentAuthority']
+  return [
+    {
+      term: 'Autorité compétente',
+      values: [
+        linkValue(authority['@id'], authority['skos:prefLabel']),
+      ],
+    },
+    {
+      term: 'Identifiant',
+      values: [
+        { label: record['dct:identifier'], code: true },
+      ],
+    },
+    {
+      term: 'Version',
+      values: textValues(record['schema:version']),
+    },
+    {
+      term: 'Validité',
+      values: textValues(describeValidity(record['cprmv:validFrom'], record['cprmv:validUntil'])),
+    },
+    {
+      term: 'Code source',
+      values: sourceValues(record['dct:source'], record.source_commit),
+    },
+    {
+      term: 'Thématiques',
+      values: (record['dct:subject'] ?? []).flatMap(textValues),
+    },
+    {
+      term: 'Dernière mise à jour',
+      values: textValues(formatDate(lastChange(record))),
+    },
+  ].filter(definition => definition.values.length > 0)
+}
+
+function textValues(label: string | null): UiDefinitionValue[] {
+  return label === null
+    ? []
+    : [
+        { label },
+      ]
+}
+
+function sourceValues(repository: string | null, commit: string | null): UiDefinitionValue[] {
+  if (repository === null) {
+    return []
+  }
+  const address = linkValue(repository, repository.replace(/^https?:\/\//, ''))
+  return commit === null
+    ? [address]
+    : [
+        address,
+        commitValue(repository, commit),
+      ]
+}
+
+// GitHub serves the tree of a repository at a commit under /tree/<hash>; any other address keeps the commit as text
+function commitValue(repository: string, commit: string): UiDefinitionValue {
+  const value = {
+    label: commit.slice(0, 7),
+    code: true,
+  }
+  const [address] = repository.match(GITHUB_REPOSITORY) ?? []
+  return address === undefined
+    ? value
+    : { ...value, href: `${address}/tree/${encodeURIComponent(commit)}` }
 }
 
 export function catalogueBreadcrumb(current: string): UiBreadcrumbProps {
@@ -94,6 +247,13 @@ function externalLink(url: string, label = url): ExternalLink {
     ? url
     : null
   return { label, href }
+}
+
+function linkValue(url: string, label: string): UiDefinitionValue {
+  const { href } = externalLink(url)
+  return href === null
+    ? { label }
+    : { label, href }
 }
 
 function describeValidity(from: string | null, to: string | null): string | null {

@@ -5,14 +5,14 @@ import { buildRegistry } from './registry.ts'
 const EXAMPLE_PATH = 'data/example.json'
 
 describe('buildRegistry', () => {
-  it('lists the record of every file and finds a record by its identifier', () => {
+  it('lists the record of every file in the order of the paths, and finds a record by its identifier', () => {
     const otherRecord = { ...exampleRecord, '@id': 'https://regles.data.gouv.fr/regles/autre', 'dct:identifier': 'autre' }
     const result = buildRegistry([
       { path: EXAMPLE_PATH, content: exampleRecord },
       { path: 'data/autre.json', content: otherRecord },
     ])
     assert(result.valid)
-    expect(result.registry.records.map(record => record['dct:identifier'])).toEqual(['prestagri-aide-scolarite', 'autre'])
+    expect(result.registry.records.map(record => record['dct:identifier'])).toEqual(['autre', 'prestagri-aide-scolarite'])
     expect(result.registry.find('autre')?.['@id']).toBe('https://regles.data.gouv.fr/regles/autre')
   })
 
@@ -35,8 +35,8 @@ describe('buildRegistry', () => {
     ])).toEqual({
       valid: false,
       gaps: [
-        { path: 'data/copie.json', field: '@id', message: `has the same @id as ${EXAMPLE_PATH}` },
-        { path: 'data/copie.json', field: 'dct:identifier', message: `has the same dct:identifier as ${EXAMPLE_PATH}` },
+        { path: EXAMPLE_PATH, field: '@id', message: 'has the same @id as data/copie.json' },
+        { path: EXAMPLE_PATH, field: 'dct:identifier', message: 'has the same dct:identifier as data/copie.json' },
       ],
     })
   })
