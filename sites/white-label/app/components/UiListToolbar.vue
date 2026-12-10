@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiListToolbarProps } from '#layers/web/shared/types/ui'
+import type { UiListToolbarProps } from '@datagouv/algos-web/shared/types/ui'
 
 defineProps<UiListToolbarProps>()
 const emit = defineEmits<{ remove: [name: string] }>()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiListCriteria } from '#layers/web/shared/types/ui'
+import type { UiListCriteria } from '../../shared/types/ui'
 
 const SEARCH_FIELD = { label: 'Rechercher', placeholder: 'Mot-clé, organisme…' }
 

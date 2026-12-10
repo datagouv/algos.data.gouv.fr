@@ -1,6 +1,6 @@
 <script lang="ts">
+import type { UiCodeBlockProps, UiCodeLanguage } from '@datagouv/algos-web/shared/types/ui'
 import type { LanguageRegistration } from 'shiki/core'
-import type { UiCodeBlockProps, UiCodeLanguage } from '#layers/web/shared/types/ui'
 import { createHighlighterCoreSync } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import json from 'shiki/langs/json.mjs'

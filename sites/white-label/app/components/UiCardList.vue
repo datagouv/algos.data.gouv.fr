@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiCardListProps, UiLabel } from '#layers/web/shared/types/ui'
+import type { UiCardListProps, UiLabel } from '@datagouv/algos-web/shared/types/ui'
 
 defineProps<UiCardListProps>()
 

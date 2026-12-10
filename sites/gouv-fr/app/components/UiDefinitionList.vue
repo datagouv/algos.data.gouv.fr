@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiDefinitionListProps } from '#layers/web/shared/types/ui'
+import type { UiDefinitionListProps } from '@datagouv/algos-web/shared/types/ui'
 
 defineProps<UiDefinitionListProps>()
 </script>

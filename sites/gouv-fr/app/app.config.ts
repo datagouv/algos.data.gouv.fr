@@ -1,4 +1,4 @@
-import { routes, routeTitles } from '#layers/gouv-fr/routes'
+import { routes, routeTitles } from '../routes'
 
 export default defineAppConfig({
   siteName: 'algos.data.gouv.fr',

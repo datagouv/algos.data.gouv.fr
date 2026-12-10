@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { routeTitles } from '#layers/gouv-fr/routes'
-import { catalogueBreadcrumb } from '#layers/web/catalogue/record'
+import { catalogueBreadcrumb } from '@datagouv/algos-web/catalogue/record'
+import { routeTitles } from '../../routes'
 
 const title = routeTitles.reference
 
