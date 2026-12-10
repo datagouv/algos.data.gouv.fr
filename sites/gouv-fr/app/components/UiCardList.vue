@@ -5,6 +5,7 @@ import { DsfrCallout } from '@gouvminint/vue-dsfr'
 defineProps<UiCardListProps>()
 
 const ICON_CLASSES: Record<UiIcon, string> = {
+  'book': 'fr-icon-book-2-line',
   'briefcase': 'fr-icon-briefcase-line',
   'calendar': 'fr-icon-calendar-line',
   'code': 'fr-icon-code-s-slash-line',
@@ -14,6 +15,7 @@ const ICON_CLASSES: Record<UiIcon, string> = {
   'government': 'fr-icon-government-line',
   'heart': 'fr-icon-heart-line',
   'home': 'fr-icon-home-4-line',
+  'medal': 'fr-icon-medal-line',
   'palette': 'fr-icon-palette-line',
   'scales': 'fr-icon-scales-3-line',
 }

@@ -4,7 +4,7 @@ export interface UiLink {
 }
 
 // a pictogram named after what it shows: each site draws it with its own icons, or leaves it out
-export type UiIcon = 'briefcase' | 'calendar' | 'code' | 'euro' | 'exchange' | 'first-aid' | 'government' | 'heart' | 'home' | 'palette' | 'scales'
+export type UiIcon = 'book' | 'briefcase' | 'calendar' | 'code' | 'euro' | 'exchange' | 'first-aid' | 'government' | 'heart' | 'home' | 'medal' | 'palette' | 'scales'
 
 export interface UiLabel {
   label: string

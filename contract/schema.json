@@ -3,7 +3,7 @@
   "$id": "https://algos.data.gouv.fr/schemas/record.schema.json",
   "title": "Service (Règle)",
   "description": "Schéma d'une fiche de règle (service public) et de ses métadonnées de base.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "x-unique-fields": [
     "@id",
     "dct:identifier"
@@ -194,7 +194,9 @@
         "housing",
         "culture",
         "health",
-        "citizenship"
+        "citizenship",
+        "education",
+        "sport"
       ],
       "description": "Domaine de politique publique (prédicat de CPSV-AP)."
     },
