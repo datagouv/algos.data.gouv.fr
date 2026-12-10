@@ -139,4 +139,25 @@ export default antfu(
       ],
     },
   },
+  {
+    files: ['web/app/utils/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: frameworkImports,
+              message: 'The utils read and write the criteria of a list and select its cards in the browser, out of the framework: they import the shared UI types.',
+            },
+            {
+              regex: '^@datagouv/algos-core|(^|/)catalogue(/|$)',
+              message: 'The utils work on the view models that web/catalogue prepares, read from the server routes.',
+            },
+            designSystemImports,
+          ],
+        },
+      ],
+    },
+  },
 )
