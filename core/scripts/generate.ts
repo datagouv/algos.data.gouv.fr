@@ -1,4 +1,4 @@
-import type { JSONSchema } from 'json-schema-to-typescript'
+import type { JSONSchema, Options } from 'json-schema-to-typescript'
 import type { SchemaProperty, SchemaPropertyFormat } from '../src/schema-property.ts'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -23,32 +23,6 @@ const REF_OPTIONS: Options['$refOptions'] = {
     },
   },
 }
-
-interface SchemaPropertyFormat {
-  kind: 'enum' | 'uri' | 'date' | 'text'
-  values?: string[]
-}
-
-interface SchemaProperty {
-  property: string
-  description: string | null
-  required: boolean
-  format: SchemaPropertyFormat
-}
-
-const SCHEMA_PROPERTY_TYPES = `export type SchemaPropertyFormat =
-  | { kind: 'enum', values: string[] }
-  | { kind: 'uri' }
-  | { kind: 'date' }
-  | { kind: 'text' }
-
-export interface SchemaProperty {
-  property: string
-  description: string | null
-  required: boolean
-  format: SchemaPropertyFormat
-}
-`
 
 await main()
 

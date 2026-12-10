@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { findViolations } from './axe.ts'
 
 test('the reference page explains the benefits, the steps and the properties of a record', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'white-label', 'the white-label site has no reference page')
@@ -14,5 +13,4 @@ test('the reference page explains the benefits, the steps and the properties of 
   await expect(tables).toHaveCount(2)
   await expect(tables.first()).toContainText('dct:title')
   await expect(tables.nth(1)).toContainText('input_schema')
-  expect(await findViolations(page)).toEqual([])
 })

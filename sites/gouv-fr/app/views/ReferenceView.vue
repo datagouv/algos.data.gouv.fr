@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { optionalGatheredProperties, requiredGatheredProperties } from '@datagouv/algos-web/catalogue/gather'
 import { catalogueBreadcrumb } from '@datagouv/algos-web/catalogue/record'
 import { routeTitles } from '../../routes'
-import { gatheredProperties } from '@datagouv/algos-web/catalogue/gather'
 
 const title = routeTitles.reference
 const lead = 'Rendez vos règles de calcul visibles, réutilisables et compréhensibles par tous.'
