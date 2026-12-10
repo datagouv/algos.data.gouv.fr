@@ -18,8 +18,8 @@
   ],
   "dct:source": "https://github.com/openfisca/openfisca-france",
   "source_commit": "9b822b70c7c4c5197113799b54833b5753d13466",
-  "dct:created": null,
-  "dct:modified": null,
+  "dct:created": "2026-10-21",
+  "dct:modified": "2026-11-24",
   "cv:hasCompetentAuthority": {
     "@id": "https://github.com/openfisca/openfisca-france#organisation",
     "skos:prefLabel": "Ministère de la Culture"
