@@ -1,4 +1,5 @@
-import type { JSONSchema, Options } from 'json-schema-to-typescript'
+import type { JSONSchema } from 'json-schema-to-typescript'
+import type { SchemaProperty, SchemaPropertyFormat } from '../src/schema-property.ts'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
@@ -64,7 +65,7 @@ async function main(): Promise<void> {
   }))
   writeGeneratedFile('schema-version.ts', `${BANNER}\n\nexport const SCHEMA_VERSION = ${JSON.stringify(toSchemaVersion(version))}\n`)
   writeGeneratedFile('unique-fields.ts', `${BANNER}\n\nimport type { ${RECORD_TYPE} } from './record.ts'\n\nexport const UNIQUE_FIELDS: (keyof ${RECORD_TYPE})[] = ${JSON.stringify(toUniqueFields(uniqueFields))}\n`)
-  writeGeneratedFile('schema-properties.ts', `${BANNER}\n\n${SCHEMA_PROPERTY_TYPES}\nexport const SCHEMA_PROPERTIES: SchemaProperty[] = ${JSON.stringify(toSchemaProperties(recordSchema), null, 2)}\n`)
+  writeGeneratedFile('schema-properties.ts', `${BANNER}\n\nimport type { SchemaProperty } from '../schema-property.ts'\n\nexport const SCHEMA_PROPERTIES: SchemaProperty[] = ${JSON.stringify(toSchemaProperties(recordSchema), null, 2)}\n`)
 }
 
 function toSchemaVersion(version: unknown): string {
@@ -114,7 +115,37 @@ function toSchemaPropertyFormat(propertySchema: Record<string, unknown>): Schema
   if (propertySchema.format === 'date') {
     return { kind: 'date' }
   }
+  const types = toSchemaTypes(propertySchema)
+  if (types.includes('object')) {
+    return { kind: 'object' }
+  }
+  if (types.includes('array')) {
+    return { kind: 'list' }
+  }
   return { kind: 'text' }
+}
+
+function toSchemaTypes(propertySchema: Record<string, unknown>): string[] {
+  const direct = toTypeNames(propertySchema)
+  const anyOfTypes = Array.isArray(propertySchema.anyOf)
+    ? propertySchema.anyOf.flatMap(subSchema => isRecord(subSchema)
+        ? toTypeNames(subSchema)
+        : [])
+    : []
+  return [
+    ...direct,
+    ...anyOfTypes,
+  ]
+}
+
+function toTypeNames(schema: Record<string, unknown>): string[] {
+  if (typeof schema.type === 'string') {
+    return [schema.type]
+  }
+  if (Array.isArray(schema.type)) {
+    return schema.type.filter((type): type is string => typeof type === 'string')
+  }
+  return []
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

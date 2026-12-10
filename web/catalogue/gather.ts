@@ -6,6 +6,7 @@ export interface GatheredProperty {
   property: string
   description: string | null
   format: string
+  formatValues?: string[]
 }
 
 const ENUM_LABELS: Record<string, Record<string, string>> = {
@@ -18,22 +19,21 @@ const FORMAT_LABELS: Record<Exclude<SchemaProperty['format'], { kind: 'enum' }>[
   uri: 'adresse web (URL)',
   date: 'date',
   text: 'texte',
+  object: 'objet',
+  list: 'liste',
 }
 
-export function toGatheredProperty(schemaProperty: SchemaProperty): GatheredProperty {
-  return {
-    property: schemaProperty.property,
-    description: schemaProperty.description,
-    format: toFormatLabel(schemaProperty),
-  }
-}
-
-function toFormatLabel({ property, format }: SchemaProperty): string {
+export function toGatheredProperty({ property, description, format }: SchemaProperty): GatheredProperty {
   if (format.kind === 'enum') {
     const labels = ENUM_LABELS[property] ?? {}
-    return format.values.map(value => labels[value] ?? value).join(', ')
+    return {
+      property,
+      description,
+      format: 'choix parmi',
+      formatValues: format.values.map(value => labels[value] ?? value),
+    }
   }
-  return FORMAT_LABELS[format.kind]
+  return { property, description, format: FORMAT_LABELS[format.kind] }
 }
 
 export const requiredGatheredProperties: GatheredProperty[] = SCHEMA_PROPERTIES

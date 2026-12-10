@@ -16,11 +16,33 @@ describe('requiredGatheredProperties', () => {
 
   it('labels the format of each property in French', () => {
     const formats = Object.fromEntries(requiredGatheredProperties.map(property => [property.property, property.format]))
-    expect(formats['cv:thematicArea']).toBe('Solidarité, Fiscalité, Emploi, Retraite, Logement, Culture, Santé, Citoyenneté')
-    expect(formats['cprmv:method']).toBe('Publicodes, OpenFisca, Catala, Autre moteur')
-    expect(formats.source_openness).toBe('Code ouvert, Code partiellement ouvert, Code fermé')
     expect(formats['dct:source']).toBe('adresse web (URL)')
-    expect(formats['dct:title']).toBe('texte')
+    expect(formats['dct:title']).toBe('objet')
+    expect(formats['dct:subject']).toBe('liste')
+    expect(formats['cprmv:isBasedOn']).toBe('liste')
+  })
+
+  it('lists the allowed values of each enum property in French, other formats have none', () => {
+    const byProperty = (name: string) => requiredGatheredProperties.find(property => property.property === name)
+    expect(byProperty('cv:thematicArea')?.format).toBe('choix parmi')
+    expect(byProperty('cv:thematicArea')?.formatValues).toEqual([
+      'Solidarité',
+      'Fiscalité',
+      'Emploi',
+      'Retraite',
+      'Logement',
+      'Culture',
+      'Santé',
+      'Citoyenneté',
+    ])
+    expect(byProperty('cprmv:method')?.formatValues).toEqual([
+      'Publicodes',
+      'OpenFisca',
+      'Catala',
+      'Autre moteur',
+    ])
+    expect(byProperty('source_openness')?.formatValues).toEqual(['Code ouvert', 'Code partiellement ouvert', 'Code fermé'])
+    expect(byProperty('dct:source')?.formatValues).toBeUndefined()
   })
 })
 
@@ -37,5 +59,11 @@ describe('optionalGatheredProperties', () => {
       ...optionalGatheredProperties,
     ].map(property => property.property).sort()
     expect(partitioned).toEqual(SCHEMA_PROPERTIES.map(schemaProperty => schemaProperty.property).sort())
+  })
+
+  it('labels the format of each property in French', () => {
+    const formats = Object.fromEntries(optionalGatheredProperties.map(property => [property.property, property.format]))
+    expect(formats.input_schema).toBe('objet')
+    expect(formats.sample_input).toBe('objet')
   })
 })

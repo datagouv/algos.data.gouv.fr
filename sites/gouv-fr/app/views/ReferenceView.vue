@@ -76,7 +76,22 @@ const breadcrumb = catalogueBreadcrumb(title)
                 {{ property.property }}
               </th>
               <td>{{ property.description }}</td>
-              <td>{{ property.format }}</td>
+              <td v-if="property.formatValues">
+                {{ property.format }} :
+                <ul class="fr-tags-group fr-mb-0">
+                  <li
+                    v-for="value in property.formatValues"
+                    :key="value"
+                  >
+                    <p class="fr-tag fr-tag--sm">
+                      {{ value }}
+                    </p>
+                  </li>
+                </ul>
+              </td>
+              <td v-else>
+                {{ property.format }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -111,7 +126,22 @@ const breadcrumb = catalogueBreadcrumb(title)
                 {{ property.property }}
               </th>
               <td>{{ property.description }}</td>
-              <td>{{ property.format }}</td>
+              <td v-if="property.formatValues">
+                {{ property.format }} :
+                <ul class="fr-tags-group fr-mb-0">
+                  <li
+                    v-for="value in property.formatValues"
+                    :key="value"
+                  >
+                    <p class="fr-tag fr-tag--sm">
+                      {{ value }}
+                    </p>
+                  </li>
+                </ul>
+              </td>
+              <td v-else>
+                {{ property.format }}
+              </td>
             </tr>
           </tbody>
         </table>
