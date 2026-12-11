@@ -37,10 +37,14 @@ defineProps<UiFieldListProps>()
         class="field-choices fr-text--sm fr-mb-0"
       >
         Valeurs possibles :
-        <code
+        <span
           v-for="choice in field.choices"
-          :key="choice"
-        >{{ choice }}</code>
+          :key="choice.value"
+          class="field-choice"
+        >
+          <span v-if="choice.label">{{ choice.label }}</span>
+          <code>{{ choice.value }}</code>
+        </span>
       </p>
       <UiFieldList
         v-if="field.fields.length > 0"
@@ -78,5 +82,11 @@ defineProps<UiFieldListProps>()
 
 .field-mention {
   color: var(--text-mention-grey);
+}
+
+.field-choice {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: baseline;
 }
 </style>

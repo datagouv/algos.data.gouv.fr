@@ -29,9 +29,31 @@ describe('toFields', () => {
         type: 'texte',
         required: false,
         description: null,
-        choices: ['single', 'couple'],
+        choices: [
+          { value: 'single', label: null },
+          { value: 'couple', label: null },
+        ],
         fields: [],
       },
+    ])
+  })
+
+  it('reads the choices of a oneOf of constants, with the title of each, as OpenFisca writes an enumeration', () => {
+    const [status] = toFields({
+      type: 'object',
+      properties: {
+        statut: {
+          title: 'Statut marital',
+          oneOf: [
+            { const: 'celibataire', title: 'Célibataire' },
+            { const: 'marie', title: 'Marié' },
+          ],
+        },
+      },
+    })
+    expect(status?.choices).toEqual([
+      { value: 'celibataire', label: 'Célibataire' },
+      { value: 'marie', label: 'Marié' },
     ])
   })
 
