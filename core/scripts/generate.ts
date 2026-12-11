@@ -1,4 +1,5 @@
 import type { JSONSchema, Options } from 'json-schema-to-typescript'
+import type { SchemaProperty, SchemaPropertyFormat } from '../src/schema-property.ts'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
@@ -38,6 +39,7 @@ async function main(): Promise<void> {
   }))
   writeGeneratedFile('schema-version.ts', `${BANNER}\n\nexport const SCHEMA_VERSION = ${JSON.stringify(toSchemaVersion(version))}\n`)
   writeGeneratedFile('unique-fields.ts', `${BANNER}\n\nimport type { ${RECORD_TYPE} } from './record.ts'\n\nexport const UNIQUE_FIELDS: (keyof ${RECORD_TYPE})[] = ${JSON.stringify(toUniqueFields(uniqueFields))}\n`)
+  writeGeneratedFile('schema-properties.ts', `${BANNER}\n\nimport type { SchemaProperty } from '../schema-property.ts'\n\nexport const SCHEMA_PROPERTIES: SchemaProperty[] = ${JSON.stringify(toSchemaProperties(recordSchema), null, 2)}\n`)
 }
 
 function toSchemaVersion(version: unknown): string {
@@ -52,6 +54,76 @@ function toUniqueFields(uniqueFields: unknown): string[] {
     throw new TypeError('The contract schema declares no unique fields')
   }
   return uniqueFields
+}
+
+function toSchemaProperties(recordSchema: JSONSchema): SchemaProperty[] {
+  const properties: Record<string, unknown> = recordSchema.properties ?? {}
+  const requiredNames = toRequiredNames(recordSchema.required)
+  return Object.entries(properties).map(([property, propertySchema]) => ({
+    property,
+    description: isRecord(propertySchema) && typeof propertySchema.description === 'string'
+      ? propertySchema.description
+      : null,
+    required: requiredNames.includes(property),
+    format: isRecord(propertySchema)
+      ? toSchemaPropertyFormat(propertySchema)
+      : { kind: 'text' },
+  }))
+}
+
+function toRequiredNames(required: unknown): string[] {
+  if (!Array.isArray(required)) {
+    return []
+  }
+  return required.filter((name): name is string => typeof name === 'string')
+}
+
+function toSchemaPropertyFormat(propertySchema: Record<string, unknown>): SchemaPropertyFormat {
+  if (Array.isArray(propertySchema.enum)) {
+    const values = propertySchema.enum.filter((value): value is string => typeof value === 'string')
+    return { kind: 'enum', values }
+  }
+  if (propertySchema.format === 'uri') {
+    return { kind: 'uri' }
+  }
+  if (propertySchema.format === 'date') {
+    return { kind: 'date' }
+  }
+  const types = toSchemaTypes(propertySchema)
+  if (types.includes('object')) {
+    return { kind: 'object' }
+  }
+  if (types.includes('array')) {
+    return { kind: 'list' }
+  }
+  return { kind: 'text' }
+}
+
+function toSchemaTypes(propertySchema: Record<string, unknown>): string[] {
+  const direct = toTypeNames(propertySchema)
+  const anyOfTypes = Array.isArray(propertySchema.anyOf)
+    ? propertySchema.anyOf.flatMap(subSchema => isRecord(subSchema)
+        ? toTypeNames(subSchema)
+        : [])
+    : []
+  return [
+    ...direct,
+    ...anyOfTypes,
+  ]
+}
+
+function toTypeNames(schema: Record<string, unknown>): string[] {
+  if (typeof schema.type === 'string') {
+    return [schema.type]
+  }
+  if (Array.isArray(schema.type)) {
+    return schema.type.filter((type): type is string => typeof type === 'string')
+  }
+  return []
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function writeGeneratedFile(name: string, content: string): void {
