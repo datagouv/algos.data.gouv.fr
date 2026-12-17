@@ -1,0 +1,4 @@
+*
+!nginx.conf
+!.output/public
+!.output/public/**
