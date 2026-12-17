@@ -94,6 +94,10 @@ export interface UiBreadcrumbProps {
   current: string
 }
 
+export interface UiActionsProps {
+  actions: UiLink[]
+}
+
 export interface UiPageHeaderProps {
   title: string
   lead?: string
