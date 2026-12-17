@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { routes } from '@datagouv/algos-web/routes'
 import { DsfrFooter, DsfrHeader, DsfrNavigation, DsfrSkipLinks } from '@gouvminint/vue-dsfr'
+import { routes as siteRoutes } from '../../routes'
 
 const { siteName, navigation } = useAppConfig()
 const logoText = ['République', 'Française']
@@ -32,6 +33,10 @@ const skipLinks = [
     id="footer"
     :home-link="routes.catalogue"
     :logo-text="logoText"
-    :mandatory-links="[]"
+    a11y-compliance="non conforme"
+    :a11y-compliance-link="siteRoutes.accessibility"
+    :legal-link="siteRoutes.legalNotice"
+    :personal-data-link="siteRoutes.personalData"
+    :cookies-link="siteRoutes.cookies"
   />
 </template>
