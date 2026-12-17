@@ -3,8 +3,12 @@ export const routes = {
   record: '/regles/:identifier',
 } as const
 
+export function withIdentifier(path: string, identifier: string): string {
+  return path.replace(':identifier', encodeURIComponent(identifier))
+}
+
 export function recordPath(identifier: string): string {
-  return routes.record.replace(':identifier', encodeURIComponent(identifier))
+  return withIdentifier(routes.record, identifier)
 }
 
 // useFetch infers the response type of the server route from this template literal type

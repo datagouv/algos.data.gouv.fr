@@ -130,6 +130,19 @@ describe('toRecordDetail', () => {
     })
   })
 
+  it('shows no action when the project declares none', () => {
+    expect(toRecordDetail(exampleRecord).actions).toEqual([])
+  })
+
+  it('leads each action of the project to the record, by its encoded identifier', () => {
+    const record = { ...exampleRecord, 'dct:identifier': 'aide scolarité' }
+    expect(toRecordDetail(record, [
+      { label: 'Calculer avec mes données', to: '/calculer/:identifier' },
+    ]).actions).toEqual([
+      { label: 'Calculer avec mes données', to: '/calculer/aide%20scolarit%C3%A9' },
+    ])
+  })
+
   it('details the authority and the thematic area under the title', () => {
     expect(toRecordDetail(exampleRecord).details).toEqual(['Ministère de l\'Agriculture', 'Solidarité'])
   })
