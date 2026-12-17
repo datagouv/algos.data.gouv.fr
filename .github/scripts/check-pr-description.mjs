@@ -5,12 +5,31 @@ function normalizeHeading(text) {
   return text.trim().toLowerCase().replaceAll('’', '\'')
 }
 
+function stripHtmlComments(text) {
+  let result = ''
+  let cursor = 0
+  while (cursor < text.length) {
+    const start = text.indexOf('<!--', cursor)
+    if (start === -1) {
+      result += text.slice(cursor)
+      break
+    }
+    result += text.slice(cursor, start)
+    const end = text.indexOf('-->', start + 4)
+    if (end === -1) {
+      break
+    }
+    cursor = end + 3
+  }
+  return result
+}
+
 function parseSections(body) {
   const sections = new Map()
   let current
   let fence
 
-  for (const line of body.replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
+  for (const line of body.split(/\r?\n/)) {
     const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(line)
     if (fenceMatch && (!fence || fenceMatch[1].startsWith(fence))) {
       fence = fence ? undefined : fenceMatch[1]
@@ -38,12 +57,12 @@ function hasFilledSection(sections, acceptedHeadings) {
 }
 
 export function findDescriptionIssues(body) {
-  const cleaned = (body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim()
-  if (!cleaned) {
+  const cleaned = stripHtmlComments(body ?? '')
+  if (!cleaned.trim()) {
     return ['La description de la pull request est vide.']
   }
 
-  const sections = parseSections(body ?? '')
+  const sections = parseSections(cleaned)
   const issues = []
 
   if (sections.has('description de l\'algorithme')) {
