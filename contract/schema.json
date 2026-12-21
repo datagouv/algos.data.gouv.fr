@@ -19,12 +19,12 @@
     "@id": {
       "type": "string",
       "format": "uri",
-      "description": "URI canonique de la règle (ex: ). Identifie la version de la règle décrite par la fiche.",
+      "description": "URI canonique de la règle. Identifie la version de la règle décrite par la fiche.",
       "examples": ["https://algos.data.gouv.fr/regles/cnaf/prime-activite"]
     },
     "dct:identifier": {
       "type": "string",
-      "description": "Identifiant unique de la règle (ex: ). Invariant d'une version à l'autre, contrairement à l'URI canonique.",
+      "description": "Identifiant unique de la règle. Invariant d'une version à l'autre, contrairement à l'URI canonique.",
       "examples": ["solidarite.prime-activite.openfisca-france"]
     },
     "schema:version": {
@@ -64,7 +64,7 @@
         "fr"
       ],
       "additionalProperties": false,
-      "examples": ["Régle régissant le calcul de la prime d'activité."]
+      "examples": [{"fr": "Règle régissant le calcul de la prime d'activité."}]
     },
     "cprmv:validFrom": {
       "type": [
@@ -93,7 +93,7 @@
         "type": "string"
       },
       "description": "Tags thématiques",
-      "examples": ["prime-activite", "minima-sociaux"]
+      "examples": [["prime-activite", "minima-sociaux"]]
     },
     "dct:source": {
       "type": [
@@ -263,7 +263,7 @@
         "required": ["eli:title", "schema:url"],
         "additionalProperties": false
       },
-      "examples": [{"eli:title": "Article L841-1 du Code de la sécurité sociale" , "schema:url": "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006073189/LEGISCTA000006141731/"}]
+      "examples": [[{"eli:title": "Article L841-1 du Code de la sécurité sociale", "schema:url": "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006073189/LEGISCTA000006141731/"}]]
     }
   },
   "required": [
