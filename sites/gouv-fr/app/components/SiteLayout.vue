@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { routes } from '@datagouv/algos-web/routes'
 import { DsfrFooter, DsfrHeader, DsfrNavigation, DsfrSkipLinks } from '@gouvminint/vue-dsfr'
-import { routes } from '#layers/web/routes'
 
 const { siteName, navigation } = useAppConfig()
 const logoText = ['République', 'Française']

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiSectionProps } from '#layers/web/shared/types/ui'
+import type { UiSectionProps } from '@datagouv/algos-web/shared/types/ui'
 
 defineProps<UiSectionProps>()
 </script>

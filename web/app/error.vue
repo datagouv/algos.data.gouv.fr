@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
-import { routes } from '#layers/web/routes'
+import { routes } from '../routes'
 
 const props = defineProps<{ error: NuxtError }>()
 

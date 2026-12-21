@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { recordApiPath } from '#layers/web/routes'
+import { recordApiPath } from '../../routes'
 
 const route = useRoute()
 const { data: detail, error } = await useFetch(recordApiPath(String(route.params.identifier)))
@@ -26,6 +26,18 @@ useHead({ title: detail.value.title })
         title="Entrées"
       >
         <UiFieldList :fields="detail.inputs" />
+      </UiSection>
+      <UiSection
+        v-if="detail.sampleInput"
+        title="Exemple d'entrées"
+      >
+        <!-- the generated page holds the coloured code: the highlighter loads only when the page is rendered in the browser -->
+        <LazyUiCodeBlock
+          hydrate-never
+          :code="detail.sampleInput"
+          language="json"
+          label="Exemple d'entrées, en JSON"
+        />
       </UiSection>
       <UiSection
         v-if="detail.outputs.length > 0"

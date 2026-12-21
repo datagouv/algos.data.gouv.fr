@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiFilterSelection, UiFiltersProps } from '#layers/web/shared/types/ui'
+import type { UiFilterSelection, UiFiltersProps } from '@datagouv/algos-web/shared/types/ui'
 import { DsfrRadioButton, DsfrRadioButtonSet } from '@gouvminint/vue-dsfr'
 
 defineProps<UiFiltersProps>()

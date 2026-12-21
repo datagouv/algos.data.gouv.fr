@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiCardListProps, UiIcon, UiLabel } from '#layers/web/shared/types/ui'
+import type { UiCardListProps, UiIcon, UiLabel } from '@datagouv/algos-web/shared/types/ui'
 import { DsfrCallout } from '@gouvminint/vue-dsfr'
 
 defineProps<UiCardListProps>()

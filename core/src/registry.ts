@@ -29,7 +29,10 @@ export function buildRegistry(files: RecordFile[]): BuildRegistryResult {
   const entries: Entry[] = []
   const gaps: RegistryGap[] = []
 
-  for (const file of files) {
+  // sorted by path, so that the order of the records does not depend on the order of the files
+  for (const file of files.toSorted((a, b) => a.path < b.path
+    ? -1
+    : 1)) {
     const result = readRecord(file.content)
     if (result.valid) {
       entries.push({ path: file.path, record: result.record })

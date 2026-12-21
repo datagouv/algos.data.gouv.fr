@@ -1,26 +1,7 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
 import { describe, expect, it } from 'vitest'
+import { exampleRecord } from './fixtures/record.ts'
 import { toCataloguePage, toRecordCard, toRecordDetail } from './record.ts'
-
-const exampleRecord: RegistryRecord = {
-  '@id': 'https://regles.data.gouv.fr/regles/ministere-agriculture/prestagri-aide-scolarite',
-  'dct:identifier': 'prestagri-aide-scolarite',
-  'schema:version': '0.1.0',
-  'dct:title': { fr: 'Calcul de l\'aide à la scolarité', en: 'School allowance calculation' },
-  'dct:description': { fr: 'Calcule le montant de l\'aide à la scolarité à partir du quotient familial du foyer.' },
-  'cprmv:validFrom': null,
-  'cprmv:validUntil': null,
-  'dct:subject': null,
-  'dct:source': 'https://github.com/betagouv/prestagri',
-  'source_commit': '478b3cc2ab28299c73b94fdd192b0559ae5873b8',
-  'dct:created': null,
-  'dct:modified': null,
-  'cv:hasCompetentAuthority': { '@id': 'https://github.com/betagouv/prestagri#organisation', 'skos:prefLabel': 'Ministère de l\'Agriculture' },
-  'cv:thematicArea': 'solidarity',
-  'cprmv:method': 'catala',
-  'source_openness': 'open',
-  'cprmv:isBasedOn': null,
-}
 
 describe('toRecordCard', () => {
   it('shows the French title and description, the authority, the thematic area and the badges of the record, and links to it', () => {
@@ -60,19 +41,29 @@ describe('toRecordCard', () => {
     expect(toRecordCard({ ...exampleRecord, 'dct:source': null, 'source_commit': null }).features).toEqual([])
   })
 
+  it('mentions the inputs and outputs only when the page of the record shows a field', () => {
+    const card = toRecordCard({
+      ...exampleRecord,
+      input_schema: { type: 'object' },
+      output_schema: null,
+    })
+    expect(card.features?.map(feature => feature.label)).toEqual(['Code source'])
+  })
+
   it('shows the same badges as the page of the record', () => {
     expect(toRecordCard(exampleRecord).badges).toEqual(toRecordDetail(exampleRecord).badges)
   })
 
   it.each([
-    ['2026-06-26', '2026-01-10', 'v0.1.0 · maj 26 juin 2026'],
-    [null, '2026-07-07', 'v0.1.0 · maj 7 juil. 2026'],
-  ])('notes the version, then the date of the last update %s, or of the creation %s', (modified, created, note) => {
+    ['2026-06-26', '2026-01-10', 'v0.1.0 · mise à jour le 26\u00A0juin\u00A02026'],
+    [null, '2026-07-07', 'v0.1.0 · créée le 7\u00A0juillet\u00A02026'],
+    [null, '2026-07-01', 'v0.1.0 · créée le 1er\u00A0juillet\u00A02026'],
+  ])('notes the version, then the date of the last update %s, or else of the creation %s', (modified, created, note) => {
     expect(toRecordCard({ ...exampleRecord, 'dct:modified': modified, 'dct:created': created }).note).toBe(note)
   })
 
   it('notes the date alone for a version that is not a number, and nothing without version nor date', () => {
-    expect(toRecordCard({ ...exampleRecord, 'schema:version': 'latest', 'dct:modified': '2026-06-26' }).note).toBe('maj 26 juin 2026')
+    expect(toRecordCard({ ...exampleRecord, 'schema:version': 'latest', 'dct:modified': '2026-06-26' }).note).toBe('mise à jour le 26\u00A0juin\u00A02026')
     expect(toRecordCard({ ...exampleRecord, 'schema:version': 'latest' })).not.toHaveProperty('note')
   })
 })
@@ -184,6 +175,28 @@ describe('toRecordDetail', () => {
     expect(detail.outputs.map(field => field.name)).toEqual(['amount'])
   })
 
+  it('gives the sample input as JSON indented by two spaces, as a list too, without escaping its HTML', () => {
+    expect(toRecordDetail({
+      ...exampleRecord,
+      sample_input: {
+        texte: '<b>gras</b>',
+        liste: [1, true, null],
+      },
+    }).sampleInput).toBe('{\n  "texte": "<b>gras</b>",\n  "liste": [\n    1,\n    true,\n    null\n  ]\n}')
+    expect(toRecordDetail({
+      ...exampleRecord,
+      sample_input: [
+        { age: 18 },
+      ],
+    }).sampleInput).toBe('[\n  {\n    "age": 18\n  }\n]')
+  })
+
+  it('gives no sample input for a record whose sample input is null or missing', () => {
+    expect(toRecordDetail({ ...exampleRecord, sample_input: null }).sampleInput).toBeNull()
+    expect(exampleRecord).not.toHaveProperty('sample_input')
+    expect(toRecordDetail(exampleRecord).sampleInput).toBeNull()
+  })
+
   it('lists no input and no output for a record without schema', () => {
     expect(toRecordDetail(exampleRecord)).toMatchObject({ inputs: [], outputs: [] })
   })
@@ -211,6 +224,13 @@ describe('toRecordDetail', () => {
       { label: 'aide-scolarite' },
       { label: 'quotient-familial' },
     ])
+  })
+
+  it('dates the record by its creation when it gives no update', () => {
+    expect(summaryValues({ ...exampleRecord, 'dct:created': '2026-10-21' }, 'Date de création')).toEqual([
+      { label: '21 octobre 2026' },
+    ])
+    expect(summaryValues({ ...exampleRecord, 'dct:created': '2026-10-21' }, 'Dernière mise à jour')).toBeUndefined()
   })
 
   it('leaves the empty fields of the record out of the summary', () => {
@@ -254,7 +274,16 @@ describe('toRecordDetail', () => {
 
   it.each([
     'https://gitlab.example/group/rules',
+    'https://gitlab.example/group/rules.git',
+  ])('links the commit of the GitLab repository %s to its tree', (repository) => {
+    expect(summaryValues({ ...exampleRecord, 'dct:source': repository }, 'Code source')?.[1]?.href)
+      .toBe('https://gitlab.example/group/rules/-/tree/478b3cc2ab28299c73b94fdd192b0559ae5873b8')
+  })
+
+  it.each([
+    'https://forge.example/group/rules',
     'https://github.com/betagouv/prestagri/tree/main',
+    'https://gitlab.example/group/rules/-/tree/main',
   ])('shows the commit of %s as text', (repository) => {
     expect(summaryValues({ ...exampleRecord, 'dct:source': repository }, 'Code source')?.[1]).toEqual({ label: '478b3cc', code: true })
   })

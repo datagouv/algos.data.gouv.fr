@@ -3,6 +3,8 @@ packages:
   - web
   - sites/*
   - elements/*
+catalog:
+  '@shallowred/formulaires-vue-dsfr': https://github.com/ShallowRed/formulaires/releases/download/formulaires-vue-dsfr-v0.1.1/shallowred-formulaires-vue-dsfr-0.1.1.tgz
 allowBuilds:
   esbuild: true
   '@gouvfr/dsfr': true

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UiBadge } from '#layers/web/shared/types/ui'
+import type { UiBadge } from '@datagouv/algos-web/shared/types/ui'
 
 defineProps<UiBadge>()
 </script>

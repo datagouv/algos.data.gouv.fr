@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import type { CalculationResult } from '@datagouv/algos-web/calculation/results'
+import type { CalculationErrorKind, CallContract } from '@datagouv/algos-web/calculation/service'
 import type { JsonSchema } from '@jsonforms/core'
-import type { CalculationResult } from '#layers/web/calculation/results'
-import type { CalculationErrorKind, CallContract } from '#layers/web/calculation/service'
+import { presentResults } from '@datagouv/algos-web/calculation/results'
+import { CalculationError, executeRule, fetchCallContract } from '@datagouv/algos-web/calculation/service'
 import { DsfrAlert, DsfrButton } from '@gouvminint/vue-dsfr'
 import { JsonForms } from '@jsonforms/vue'
 import { createAjv2020, dsfrI18n, dsfrRenderers } from '@shallowred/formulaires-vue-dsfr'
 import { onMounted, ref } from 'vue'
-import { presentResults } from '#layers/web/calculation/results'
-import { CalculationError, executeRule, fetchCallContract } from '#layers/web/calculation/service'
 
 const props = defineProps<{
   // identifier of the record, which is also the identifier of the rule in the calculation service

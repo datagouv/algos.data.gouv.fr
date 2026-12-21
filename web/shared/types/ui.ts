@@ -141,16 +141,29 @@ export interface UiDefinitionListProps {
   definitions: UiDefinition[]
 }
 
+export interface UiChoice {
+  value: string
+  label: string | null
+}
+
 export interface UiField {
   name: string
   label: string | null
   type: string | null
   required: boolean
   description: string | null
-  choices: string[]
+  choices: UiChoice[]
   fields: UiField[]
 }
 
 export interface UiFieldListProps {
   fields: UiField[]
+}
+
+export type UiCodeLanguage = 'json'
+
+export interface UiCodeBlockProps {
+  code: string
+  language: UiCodeLanguage
+  label: string
 }

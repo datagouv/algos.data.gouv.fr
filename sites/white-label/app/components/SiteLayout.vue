@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { routes } from '#layers/web/routes'
+import { routes } from '@datagouv/algos-web/routes'
 
 const { siteName } = useAppConfig()
 </script>

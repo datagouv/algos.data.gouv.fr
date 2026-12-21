@@ -26,6 +26,7 @@ export interface RecordDetail {
   badges: UiBadge[]
   description: string
   inputs: UiField[]
+  sampleInput: string | null
   outputs: UiField[]
   legalResources: ExternalLink[]
   summary: UiDefinition[]
@@ -37,12 +38,17 @@ const CATALOGUE_LEAD = 'Les règles de calcul des droits et des services publics
 
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
 
-// the address of a repository, without the .git suffix or the final slash that may follow it
-const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/
+// the address of a repository on a forge, without the .git suffix or the final slash, and the path of its tree at a commit
+const FORGES = [
+  { repository: /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/, tree: '/tree/' },
+  { repository: /^https:\/\/gitlab\.[^/]+\/(?:(?!\/-\/).)+?(?=(?:\.git)?\/?$)/, tree: '/-/tree/' },
+]
+
+const CHANGE_NOTES = { modified: 'mise à jour le', created: 'créée le' }
+
+const CHANGE_TERMS = { modified: 'Dernière mise à jour', created: 'Date de création' }
 
 const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
-
-const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' })
 
 export function toRecordCard(record: RegistryRecord): UiCard {
   return {
@@ -100,10 +106,18 @@ export function toRecordDetail(record: RegistryRecord): RecordDetail {
     badges: toBadges(record),
     description: record['dct:description'].fr,
     inputs: toFields(record.input_schema),
+    sampleInput: toSampleInput(record),
     outputs: toFields(record.output_schema),
     legalResources: (record['cprmv:isBasedOn'] ?? []).map(resource => externalLink(resource['schema:url'], resource['eli:title'])),
     summary: toSummary(record),
   }
+}
+
+function toSampleInput(record: RegistryRecord): string | null {
+  const sample = record.sample_input ?? null
+  return sample === null
+    ? null
+    : JSON.stringify(sample, null, 2)
 }
 
 function toBadges(record: RegistryRecord): UiBadge[] {
@@ -123,7 +137,7 @@ function toBadges(record: RegistryRecord): UiBadge[] {
 
 function toFeatures(record: RegistryRecord): UiLabel[] {
   const features: UiLabel[] = []
-  if ((record.input_schema ?? record.output_schema ?? null) !== null) {
+  if (toFields(record.input_schema).length + toFields(record.output_schema).length > 0) {
     features.push({ label: 'Entrées et sorties', icon: 'exchange' })
   }
   if (record['dct:source'] !== null) {
@@ -136,14 +150,14 @@ function toFeatures(record: RegistryRecord): UiLabel[] {
 }
 
 function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
-  const date = lastChange(record)
+  const change = lastChange(record)
   const parts = [
     /^\d/.test(record['schema:version'])
       ? `v${record['schema:version']}`
       : null,
-    date === null
+    change === null
       ? null
-      : `maj ${SHORT_DATE_FORMAT.format(new Date(date))}`,
+      : `${CHANGE_NOTES[change.kind]} ${unbreakable(formatDate(change.date) ?? '')}`,
   ].filter(part => part !== null)
   return parts.length === 0
     ? {}
@@ -153,6 +167,7 @@ function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
 }
 
 function toSummary(record: RegistryRecord): UiDefinition[] {
+  const change = lastChange(record)
   const authority = record['cv:hasCompetentAuthority']
   return [
     {
@@ -184,8 +199,8 @@ function toSummary(record: RegistryRecord): UiDefinition[] {
       values: (record['dct:subject'] ?? []).flatMap(textValues),
     },
     {
-      term: 'Dernière mise à jour',
-      values: textValues(formatDate(lastChange(record))),
+      term: CHANGE_TERMS[change?.kind ?? 'modified'],
+      values: textValues(formatDate(change?.date ?? null)),
     },
   ].filter(definition => definition.values.length > 0)
 }
@@ -211,16 +226,19 @@ function sourceValues(repository: string | null, commit: string | null): UiDefin
       ]
 }
 
-// GitHub serves the tree of a repository at a commit under /tree/<hash>; any other address keeps the commit as text
+// a repository outside the known forges keeps the commit as text
 function commitValue(repository: string, commit: string): UiDefinitionValue {
   const value = {
     label: commit.slice(0, 7),
     code: true,
   }
-  const [address] = repository.match(GITHUB_REPOSITORY) ?? []
-  return address === undefined
-    ? value
-    : { ...value, href: `${address}/tree/${encodeURIComponent(commit)}` }
+  for (const forge of FORGES) {
+    const [address] = repository.match(forge.repository) ?? []
+    if (address !== undefined) {
+      return { ...value, href: `${address}${forge.tree}${encodeURIComponent(commit)}` }
+    }
+  }
+  return value
 }
 
 export function catalogueBreadcrumb(current: string): UiBreadcrumbProps {
@@ -258,6 +276,11 @@ function describeValidity(from: string | null, to: string | null): string | null
     return `Jusqu'au ${formatDate(to)}`
   }
   return null
+}
+
+// the narrow column of a card wraps its note: a date stays on one line
+function unbreakable(text: string): string {
+  return text.replaceAll(' ', '\u00A0')
 }
 
 function formatDate(date: string | null): string | null {
