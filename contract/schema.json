@@ -112,7 +112,7 @@
       ],
       "pattern": "^[0-9a-f]{40}$",
       "description": "SHA du commit de dct:source épinglé par la fiche. Aucun prédicat des vocabulaires ne décrit un commit : le nom reste propre au catalogue.",
-      "examples": ["2dfbsca1dfafb"]
+      "examples": ["a38752d3d0ee8ea26ad950a1e12ae13eaf27ea8f"]
     },
     "dct:created": {
       "type": [
@@ -219,7 +219,8 @@
         "education",
         "sport"
       ],
-      "description": "Domaine de politique publique (prédicat de CPSV-AP)."
+      "description": "Domaine de politique publique (prédicat de CPSV-AP).",
+      "examples": ["culture"]
     },
     "cprmv:method": {
       "type": "string",
@@ -229,7 +230,8 @@
         "catala",
         "other"
       ],
-      "description": "Méthode avec laquelle les règles sont codées en forme exécutable."
+      "description": "Méthode avec laquelle les règles sont codées en forme exécutable.",
+      "examples": ["catala"]
     },
     "source_openness": {
       "type": "string",
@@ -238,7 +240,8 @@
         "hybrid",
         "closed"
       ],
-      "description": "Ouverture du code. Aucun prédicat des vocabulaires ne décrit l'ouverture du code : le nom reste propre au catalogue. open : tout le code de la règle est public dans dct:source. hybrid : une partie du code est publique. closed : aucun code n'est public."
+      "description": "Ouverture du code. Aucun prédicat des vocabulaires ne décrit l'ouverture du code : le nom reste propre au catalogue. open : tout le code de la règle est public dans dct:source. hybrid : une partie du code est publique. closed : aucun code n'est public.",
+      "examples": ["open"]
     },
     "cprmv:isBasedOn": {
       "type": ["array", "null"],
@@ -259,7 +262,8 @@
         },
         "required": ["eli:title", "schema:url"],
         "additionalProperties": false
-      }
+      },
+      "examples": [{"eli:title": "Article L841-1 du Code de la sécurité sociale" , "schema:url": "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006073189/LEGISCTA000006141731/"}]
     }
   },
   "required": [
