@@ -34,6 +34,8 @@ describe('requiredGatheredProperties', () => {
       'Culture',
       'Santé',
       'Citoyenneté',
+      'Éducation',
+      'Sport',
     ])
     expect(byProperty('cprmv:method')?.formatValues).toEqual([
       'Publicodes',

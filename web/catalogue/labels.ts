@@ -10,6 +10,8 @@ export const THEMATIC_AREA_LABELS: Record<RegistryRecord['cv:thematicArea'], str
   culture: 'Culture',
   health: 'Santé',
   citizenship: 'Citoyenneté',
+  education: 'Éducation',
+  sport: 'Sport',
 }
 
 export const THEMATIC_AREA_ICONS: Record<RegistryRecord['cv:thematicArea'], UiIcon> = {
@@ -21,6 +23,8 @@ export const THEMATIC_AREA_ICONS: Record<RegistryRecord['cv:thematicArea'], UiIc
   culture: 'palette',
   health: 'first-aid',
   citizenship: 'government',
+  education: 'book',
+  sport: 'medal',
 }
 
 export const METHOD_LABELS: Record<RegistryRecord['cprmv:method'], string> = {
