@@ -16,18 +16,18 @@
   "dependencies": {
     "@datagouv/algos-web": "workspace:*",
     "@gouvfr/dsfr": "~1.15.4",
-    "@gouvminint/vue-dsfr": "^9.2.4",
-    "@iconify/vue": "^5.0.5",
-    "@jsonforms/core": "3.8.0",
-    "@jsonforms/vue": "3.8.0",
+    "@gouvminint/vue-dsfr": "^9.4.1",
+    "@iconify/vue": "^5.0.6",
+    "@jsonforms/core": "3.9.0",
+    "@jsonforms/vue": "3.9.0",
     "@shallowred/formulaires-vue-dsfr": "catalog:",
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "shiki": "^4.6.1",
-    "vue": "^3.5.46",
-    "vue-router": "^5.5.3"
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
   },
   "devDependencies": {
     "typescript": "~6.0.3",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.1"
   }
 }
