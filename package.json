@@ -1,5 +1,5 @@
 {
-  "name": "regles",
+  "name": "algos",
   "type": "module",
   "private": true,
   "devDependencies": {

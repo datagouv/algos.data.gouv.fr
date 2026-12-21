@@ -1,7 +1,7 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
 
 export const exampleRecord: RegistryRecord = {
-  '@id': 'https://regles.data.gouv.fr/regles/ministere-agriculture/prestagri-aide-scolarite',
+  '@id': 'https://algos.data.gouv.fr/regles/ministere-agriculture/prestagri-aide-scolarite',
   'dct:identifier': 'prestagri-aide-scolarite',
   'schema:version': '0.1.0',
   'dct:title': { fr: 'Calcul de l\'aide à la scolarité', en: 'School allowance calculation' },
