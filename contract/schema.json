@@ -19,19 +19,22 @@
     "@id": {
       "type": "string",
       "format": "uri",
-      "description": "URI canonique de la règle (ex: https://algos.data.gouv.fr/regles/cnaf/prime-activite). Identifie la version de la règle décrite par la fiche."
+      "description": "URI canonique de la règle (ex: ). Identifie la version de la règle décrite par la fiche.",
+      "examples": ["https://algos.data.gouv.fr/regles/cnaf/prime-activite"]
     },
     "dct:identifier": {
       "type": "string",
-      "description": "Identifiant unique de la règle (ex: solidarite.prime-activite.openfisca-france). Invariant d'une version à l'autre, contrairement à l'URI canonique."
+      "description": "Identifiant unique de la règle (ex: ). Invariant d'une version à l'autre, contrairement à l'URI canonique.",
+      "examples": ["solidarite.prime-activite.openfisca-france"]
     },
     "schema:version": {
       "type": "string",
-      "description": "Version semver de la règle (ex: 169.15.0)."
+      "description": "Version semver de la règle.",
+      "examples": ["169.15.0"]
     },
     "dct:title": {
       "type": "object",
-      "description": "Titre multilingue. Exemple: {\"fr\": \"Prime d'activité\", \"en\": \"Activity Bonus\"}.",
+      "description": "Titre multilingue.",
       "properties": {
         "fr": {
           "type": "string"
@@ -43,7 +46,8 @@
       "required": [
         "fr"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "examples": [{"fr": "Prime d'activité", "en": "Activity Bonus"}]
     },
     "dct:description": {
       "type": "object",
@@ -59,7 +63,8 @@
       "required": [
         "fr"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "examples": ["Régle régissant le calcul de la prime d'activité."]
     },
     "cprmv:validFrom": {
       "type": [
@@ -67,7 +72,8 @@
         "null"
       ],
       "format": "date",
-      "description": "Date de début de validité du jeu de règles (validFrom d'un RuleSet de CPRMV). null quand elle est inconnue, alors que CPRMV l'exige (1..1)."
+      "description": "Date de début de validité du jeu de règles (validFrom d'un RuleSet de CPRMV). null quand elle est inconnue, alors que CPRMV l'exige (1..1).",
+      "examples": ["2026-01-01"]
     },
     "cprmv:validUntil": {
       "type": [
@@ -75,7 +81,8 @@
         "null"
       ],
       "format": "date",
-      "description": "Date de fin de validité du jeu de règles, comprise (validUntil d'un RuleSet de CPRMV, 0..1 : null la laisse ouverte)."
+      "description": "Date de fin de validité du jeu de règles, comprise (validUntil d'un RuleSet de CPRMV, 0..1 : null la laisse ouverte).",
+      "examples": ["2027-01-01",  null]
     },
     "dct:subject": {
       "type": [
@@ -85,7 +92,8 @@
       "items": {
         "type": "string"
       },
-      "description": "Tags thématiques (ex: ['prime-activite', 'minima-sociaux'])."
+      "description": "Tags thématiques",
+      "examples": ["prime-activite", "minima-sociaux"]
     },
     "dct:source": {
       "type": [
@@ -94,7 +102,8 @@
       ],
       "format": "uri",
       "pattern": "^https://",
-      "description": "URL du dépôt source (ex: https://github.com/openfisca/openfisca-france)."
+      "description": "URL du dépôt source.",
+      "examples": ["https://github.com/openfisca/openfisca-france"]
     },
     "source_commit": {
       "type": [
@@ -102,7 +111,8 @@
         "null"
       ],
       "pattern": "^[0-9a-f]{40}$",
-      "description": "SHA du commit de dct:source épinglé par la fiche. Aucun prédicat des vocabulaires ne décrit un commit : le nom reste propre au catalogue."
+      "description": "SHA du commit de dct:source épinglé par la fiche. Aucun prédicat des vocabulaires ne décrit un commit : le nom reste propre au catalogue.",
+      "examples": ["2dfbsca1dfafb"]
     },
     "dct:created": {
       "type": [
@@ -110,7 +120,8 @@
         "null"
       ],
       "format": "date",
-      "description": "Date de création de la fiche."
+      "description": "Date de création de la fiche.",
+      "examples": ["2026-12-01"]
     },
     "dct:modified": {
       "type": [
@@ -118,7 +129,8 @@
         "null"
       ],
       "format": "date",
-      "description": "Date de dernière mise à jour de la fiche."
+      "description": "Date de dernière mise à jour de la fiche.",
+      "examples": ["2026-12-12"]
     },
     "cv:hasCompetentAuthority": {
       "type": "object",
@@ -131,14 +143,15 @@
         },
         "skos:prefLabel": {
           "type": "string",
-          "description": "Nom de l'organisation (ex: Ministère de la Culture)."
+          "description": "Nom de l'organisation."
         }
       },
       "required": [
         "@id",
         "skos:prefLabel"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "examples": [{"@id": "https://www.data.gouv.fr/organizations/allocations-familiales", "skos:prefLabel": "CNAF"}]
     },
     "input_schema": {
       "description": "Schéma JSON (draft 2020-12) décrivant les entrées attendues par l'algorithme, validé contre le métaschema officiel. Exemple: {\"type\": \"object\", \"properties\": {\"age\": {\"type\": \"integer\"}}, \"required\": [\"age\"]}. null si les entrées ne sont pas documentées. Aucun prédicat des vocabulaires ne décrit le schéma d'entrées d'un algorithme : le nom reste propre au catalogue.",
