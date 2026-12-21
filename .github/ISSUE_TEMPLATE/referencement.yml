@@ -1,0 +1,35 @@
+name: Proposer un algorithme à référencer
+description: Signaler une règle de calcul publique à ajouter au registre
+labels: ["data"]
+body:
+  - type: input
+    id: administration
+    attributes:
+      label: Administration ou organisme producteur
+      placeholder: "Exemple : Direction générale des Finances publiques"
+    validations:
+      required: true
+  - type: input
+    id: nom
+    attributes:
+      label: Nom de la règle ou de l'algorithme
+      placeholder: "Exemple : Barème de l'impôt sur le revenu"
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Liens vers le code source ou la documentation
+      description: Dépôt Git, page de documentation, simulateur ou référence juridique.
+    validations:
+      required: true
+  - type: input
+    id: moteur
+    attributes:
+      label: Moteur ou langage (si connu)
+      placeholder: "Exemple : Publicodes, OpenFisca, Catala, Python"
+  - type: input
+    id: contact
+    attributes:
+      label: Contact (optionnel)
+      description: Personne ou équipe à solliciter pour compléter la fiche.

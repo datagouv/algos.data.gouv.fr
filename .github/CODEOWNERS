@@ -1,0 +1,13 @@
+# Default reviewers for everything in the repository
+* @ShallowRed @qloridant
+
+/contract/ @qloridant
+/data/ @qloridant
+
+/core/ @ShallowRed @qloridant
+/docs/ @ShallowRed @qloridant
+/engines/ @ShallowRed @qloridant
+
+/web/ @ShallowRed
+/sites/ @ShallowRed
+/elements/ @ShallowRed

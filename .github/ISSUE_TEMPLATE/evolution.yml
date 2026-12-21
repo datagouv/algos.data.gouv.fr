@@ -1,0 +1,40 @@
+name: Proposer une évolution
+description: Décrire une fonctionnalité, une amélioration ou une tâche technique
+body:
+  - type: dropdown
+    id: zone
+    attributes:
+      label: Zone concernée
+      options:
+        - contract
+        - core
+        - data
+        - engines
+        - infra
+        - sites
+        - web
+        - Transverse
+    validations:
+      required: true
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Problème ou besoin
+      description: Situation actuelle et objectif poursuivi.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Piste envisagée
+      description: Approche technique ou fonctionnelle proposée, si connue.
+  - type: textarea
+    id: validation
+    attributes:
+      label: Critères de validation
+      description: Ce qu'on vérifie pour considérer le sujet terminé.
+  - type: input
+    id: liens
+    attributes:
+      label: Issues ou documents liés
+      description: Numéros d'issues, ADR ou maquettes associés.

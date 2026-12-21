@@ -1,0 +1,35 @@
+name: Signaler un incident
+description: Signaler un défaut observé sur le site, les paquets ou la CI
+labels: ["bug"]
+body:
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Contexte
+      description: Page, paquet ou commande concernés.
+    validations:
+      required: true
+  - type: textarea
+    id: observe
+    attributes:
+      label: Comportement observé
+      description: Ce qui se produit actuellement, avec le message d'erreur si disponible.
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Comportement attendu
+      description: Ce qui devrait se produire.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes pour reproduire
+      description: Suite de gestes ou de commandes permettant de reproduire l'incident.
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures d'écran ou journaux
+      description: Captures d'écran, URL ou sorties utiles au diagnostic.
