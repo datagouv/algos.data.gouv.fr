@@ -65,6 +65,9 @@ const breadcrumb = catalogueBreadcrumb(title)
               <th scope="col">
                 Format
               </th>
+              <th scope="col">
+                Exemple
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -92,6 +95,16 @@ const breadcrumb = catalogueBreadcrumb(title)
               <td v-else>
                 {{ property.format }}
               </td>
+              <td v-if="property.examples">
+                <code
+                  v-for="example in property.examples"
+                  :key="example"
+                  class="fr-mr-1w"
+                >{{ example }}</code>
+              </td>
+              <td v-else>
+                —
+              </td>
             </tr>
           </tbody>
         </table>
@@ -114,6 +127,9 @@ const breadcrumb = catalogueBreadcrumb(title)
               </th>
               <th scope="col">
                 Format
+              </th>
+              <th scope="col">
+                Exemple
               </th>
             </tr>
           </thead>
@@ -141,6 +157,16 @@ const breadcrumb = catalogueBreadcrumb(title)
               </td>
               <td v-else>
                 {{ property.format }}
+              </td>
+              <td v-if="property.examples">
+                <code
+                  v-for="example in property.examples"
+                  :key="example"
+                  class="fr-mr-1w"
+                >{{ example }}</code>
+              </td>
+              <td v-else>
+                —
               </td>
             </tr>
           </tbody>

@@ -60,4 +60,16 @@ describe('gathered schema properties', () => {
     expect(byProperty('source_openness')?.formatValues).toEqual(['Code ouvert', 'Code partiellement ouvert', 'Code fermé'])
     expect(byProperty('dct:source')?.formatValues).toBeUndefined()
   })
+
+  it('carries the examples declared by the schema, as strings', () => {
+    const byProperty = (name: string) => [
+      ...requiredGatheredProperties,
+      ...optionalGatheredProperties,
+    ].find(property => property.property === name)
+
+    expect(byProperty('@id')?.examples).toEqual(['https://algos.data.gouv.fr/regles/cnaf/prime-activite'])
+    expect(byProperty('dct:title')?.examples).toEqual(['{"fr":"Prime d\'activité","en":"Activity Bonus"}'])
+    expect(byProperty('cprmv:validUntil')?.examples).toEqual(['2027-01-01', 'null'])
+    expect(byProperty('input_schema')?.examples).toBeUndefined()
+  })
 })
