@@ -11,7 +11,7 @@ const SORTS: Sort[] = [
     value: 'recent',
     label: 'Mise à jour récente',
     // an empty text, for a record without date, comes before every date
-    compare: (a, b) => compareTexts(lastChange(b) ?? '', lastChange(a) ?? ''),
+    compare: (a, b) => compareTexts(lastChange(b)?.date ?? '', lastChange(a)?.date ?? ''),
   },
   {
     value: 'alpha',
@@ -34,8 +34,18 @@ export function toRanks(records: RegistryRecord[]): Record<string, number>[] {
   ])))
 }
 
-export function lastChange(record: RegistryRecord): string | null {
-  return record['dct:modified'] ?? record['dct:created']
+export interface DatedChange {
+  kind: 'modified' | 'created'
+  date: string
+}
+
+export function lastChange(record: RegistryRecord): DatedChange | null {
+  if (record['dct:modified'] !== null) {
+    return { kind: 'modified', date: record['dct:modified'] }
+  }
+  return record['dct:created'] === null
+    ? null
+    : { kind: 'created', date: record['dct:created'] }
 }
 
 function compareTexts(a: string, b: string): number {
