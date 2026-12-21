@@ -50,7 +50,8 @@ const breadcrumb = catalogueBreadcrumb(title)
       <h2>Les informations à réunir</h2>
       <h3>Champs obligatoires</h3>
       <div class="fr-table fr-table--bordered fr-table--no-caption">
-        <table>
+        <!-- tabindex lets the keyboard scroll a wide table -->
+        <table tabindex="0">
           <caption>
             Les champs obligatoires pour référencer une règle
           </caption>
@@ -113,7 +114,8 @@ const breadcrumb = catalogueBreadcrumb(title)
         Champs optionnels
       </h3>
       <div class="fr-table fr-table--bordered fr-table--no-caption">
-        <table>
+        <!-- tabindex lets the keyboard scroll a wide table -->
+        <table tabindex="0">
           <caption>
             Les champs optionnels pour référencer une règle
           </caption>
