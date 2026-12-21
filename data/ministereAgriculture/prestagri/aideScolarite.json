@@ -14,9 +14,9 @@
   "cprmv:validUntil": null,
   "dct:subject": null,
   "dct:source": "https://github.com/betagouv/prestagri",
-  "source_commit": "478b3cc2ab28299c73b94fdd192b0559ae5873b8",
-  "dct:created": null,
-  "dct:modified": null,
+  "source_commit": "03bbdaa58739cb6b6b6f25ad8390dd7e7685baf1",
+  "dct:created": "2026-10-13",
+  "dct:modified": "2026-12-10",
   "cv:hasCompetentAuthority": {
     "@id": "https://github.com/betagouv/prestagri#organisation",
     "skos:prefLabel": "Ministère de l'Agriculture"
@@ -253,6 +253,10 @@
   "cprmv:isBasedOn": [
     {
       "eli:title": "Note de service SG/SRH/SDDPRS/2025-303 du 14 mai 2025, fiche F16, page 29",
+      "schema:url": "https://info.agriculture.gouv.fr/boagri/instruction-2025-303"
+    },
+    {
+      "eli:title": "Note de service SG/SRH/SDDPRS/2025-303 du 14 mai 2025, page 5",
       "schema:url": "https://info.agriculture.gouv.fr/boagri/instruction-2025-303"
     }
   ]
