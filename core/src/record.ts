@@ -15,7 +15,7 @@ export type ReadRecordResult
   = | { valid: true, record: RegistryRecord }
     | { valid: false, gaps: RecordGap[] }
 
-const ajv = new Ajv2020({ allErrors: true })
+const ajv = new Ajv2020({ allErrors: true, allowUnionTypes: true })
 ajvFormats.default(ajv)
 const validateRecord = ajv.compile<RegistryRecord>(recordSchema)
 
