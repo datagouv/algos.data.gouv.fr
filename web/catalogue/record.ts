@@ -1,6 +1,6 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
-import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard, UiLabel, UiSortOption } from '../shared/types/ui'
-import { recordPath, routes } from '../routes'
+import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard, UiLabel, UiLink, UiSortOption } from '../shared/types/ui'
+import { recordPath, routes, withIdentifier } from '../routes'
 import { facetLabel, toFacetValues, toFilters } from './facets'
 import { toFields } from './fields'
 import { METHOD_BADGE_LABELS, SOURCE_OPENNESS_BADGE_LABELS, SOURCE_OPENNESS_TONES, THEMATIC_AREA_ICONS } from './labels'
@@ -30,6 +30,7 @@ export interface RecordDetail {
   outputs: UiField[]
   legalResources: ExternalLink[]
   summary: UiDefinition[]
+  actions: UiLink[]
 }
 
 const CATALOGUE_TITLE = 'Catalogue d\'algorithmes publics'
@@ -94,7 +95,7 @@ function toSearchedText(record: RegistryRecord): string {
   ].join(' ')
 }
 
-export function toRecordDetail(record: RegistryRecord): RecordDetail {
+export function toRecordDetail(record: RegistryRecord, actions: UiLink[] = []): RecordDetail {
   const title = record['dct:title'].fr
   return {
     title,
@@ -110,6 +111,10 @@ export function toRecordDetail(record: RegistryRecord): RecordDetail {
     outputs: toFields(record.output_schema),
     legalResources: (record['cprmv:isBasedOn'] ?? []).map(resource => externalLink(resource['schema:url'], resource['eli:title'])),
     summary: toSummary(record),
+    actions: actions.map(action => ({
+      label: action.label,
+      to: withIdentifier(action.to, record['dct:identifier']),
+    })),
   }
 }
 

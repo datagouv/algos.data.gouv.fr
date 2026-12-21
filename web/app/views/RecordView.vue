@@ -18,6 +18,10 @@ useHead({ title: detail.value.title })
       :details="detail.details"
       :badges="detail.badges"
     >
+      <UiActions
+        v-if="detail.actions.length > 0"
+        :actions="detail.actions"
+      />
       <UiSection title="Ce que fait cet algorithme">
         <p>{{ detail.description }}</p>
       </UiSection>

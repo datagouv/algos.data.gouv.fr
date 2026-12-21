@@ -28,7 +28,7 @@ overrides:
   '@datagouv/algos-core': https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.3/datagouv-algos-core-0.0.3.tgz
 ```
 
-Son `nuxt.config.ts` étend `@datagouv/algos-site-gouv-fr` et désigne le dossier de ses fiches par l'option `records.dir`, lue par `web/modules/records.ts`. Il déclare ses pages dans son `routes.ts`, comme un site du dépôt, et ajoute leurs liens à la navigation du site DSFR dans la liste `navigation` de son `app.config.ts`, avant ceux du site.
+Son `nuxt.config.ts` étend `@datagouv/algos-site-gouv-fr` et désigne le dossier de ses fiches par l'option `records.dir`, lue par `web/modules/records.ts`. Il déclare ses pages dans son `routes.ts`, comme un site du dépôt, et ajoute leurs liens à la navigation du site DSFR dans la liste `navigation` de son `app.config.ts`, avant ceux du site. Il ajoute aussi des actions à la page de chaque fiche par la liste `recordActions` du même fichier. Il écrit chaque action `{ label, to }`, où `:identifier` dans `to` désigne la fiche, par exemple `{ label: 'Calculer avec mes données', to: '/calculer/:identifier' }`. Il écrit un lien de `navigation` `{ text, to }`, la forme du menu du DSFR.
 
 Le site DSFR et l'élément `rule-form` dépendent de `@shallowred/formulaires-vue-dsfr` par l'adresse d'une release du dépôt formulaires, déclarée une fois dans le catalog de `pnpm-workspace.yaml`. Le dépôt formulaires publie ses paquets en archives de release selon [sa décision sur le dépôt de formulaires](https://github.com/ShallowRed/formulaires/blob/main/docs/decisions/ADR-0001-depot-de-formulaires.md). Avec pnpm 12, le projet qui étend le site autorise cette dépendance par `blockExoticSubdeps: false` dans son `pnpm-workspace.yaml`.
 
