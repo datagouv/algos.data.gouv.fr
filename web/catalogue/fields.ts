@@ -1,5 +1,5 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
-import type { UiField } from '../shared/types/ui'
+import type { UiChoice, UiField } from '../shared/types/ui'
 import { SCHEMA_TYPE_LABELS } from './labels'
 
 type RecordSchema = RegistryRecord['input_schema'] | RegistryRecord['output_schema']
@@ -32,13 +32,30 @@ function toField(name: string, property: unknown, required: boolean): UiField {
       : SCHEMA_TYPE_LABELS[type] ?? null,
     required,
     description: readText(schema.description),
-    choices: Array.isArray(schema.enum)
-      ? schema.enum.map(String)
-      : [],
+    choices: readChoices(schema),
     fields: type === 'array'
       ? readFields(schema.items)
       : readFields(schema),
   }
+}
+
+// Catala lists the choices in enum; OpenFisca writes a oneOf of constants, each with its title
+function readChoices(schema: Record<string, unknown>): UiChoice[] {
+  if (Array.isArray(schema.enum)) {
+    return schema.enum.map(value => ({
+      value: String(value),
+      label: null,
+    }))
+  }
+  const branches = Array.isArray(schema.oneOf)
+    ? schema.oneOf
+    : []
+  return branches.length > 0 && branches.every(branch => isObject(branch) && 'const' in branch)
+    ? branches.map(branch => ({
+        value: String(branch.const),
+        label: readText(branch.title),
+      }))
+    : []
 }
 
 // a nullable field lists its type with "null": the field keeps the other type
