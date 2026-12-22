@@ -50,7 +50,7 @@ const breadcrumb = catalogueBreadcrumb(title)
       <h2>Les informations à réunir</h2>
       <h3>Champs obligatoires</h3>
       <div class="fr-table fr-table--bordered fr-table--no-caption">
-        <table>
+        <table tabindex="0">
           <caption>
             Les champs obligatoires pour référencer une règle
           </caption>
@@ -64,6 +64,9 @@ const breadcrumb = catalogueBreadcrumb(title)
               </th>
               <th scope="col">
                 Format
+              </th>
+              <th scope="col">
+                Exemple
               </th>
             </tr>
           </thead>
@@ -92,6 +95,16 @@ const breadcrumb = catalogueBreadcrumb(title)
               <td v-else>
                 {{ property.format }}
               </td>
+              <td v-if="property.examples">
+                <code
+                  v-for="example in property.examples"
+                  :key="example"
+                  class="fr-mr-1w"
+                >{{ example }}</code>
+              </td>
+              <td v-else>
+                —
+              </td>
             </tr>
           </tbody>
         </table>
@@ -100,7 +113,7 @@ const breadcrumb = catalogueBreadcrumb(title)
         Champs optionnels
       </h3>
       <div class="fr-table fr-table--bordered fr-table--no-caption">
-        <table>
+        <table tabindex="0">
           <caption>
             Les champs optionnels pour référencer une règle
           </caption>
@@ -114,6 +127,9 @@ const breadcrumb = catalogueBreadcrumb(title)
               </th>
               <th scope="col">
                 Format
+              </th>
+              <th scope="col">
+                Exemple
               </th>
             </tr>
           </thead>
@@ -142,6 +158,16 @@ const breadcrumb = catalogueBreadcrumb(title)
               <td v-else>
                 {{ property.format }}
               </td>
+              <td v-if="property.examples">
+                <code
+                  v-for="example in property.examples"
+                  :key="example"
+                  class="fr-mr-1w"
+                >{{ example }}</code>
+              </td>
+              <td v-else>
+                —
+              </td>
             </tr>
           </tbody>
         </table>
@@ -162,3 +188,14 @@ const breadcrumb = catalogueBreadcrumb(title)
     </div>
   </UiPageBody>
 </template>
+
+<style scoped>
+td code {
+  overflow-wrap: anywhere;
+}
+
+/* anywhere lets the column shrink to one character */
+td:last-child:has(code) {
+  min-width: 15rem;
+}
+</style>

@@ -13,4 +13,5 @@ test('the reference page explains the benefits, the steps and the properties of 
   await expect(tables).toHaveCount(2)
   await expect(tables.first()).toContainText('dct:title')
   await expect(tables.nth(1)).toContainText('input_schema')
+  await expect(tables.first()).toContainText('https://algos.data.gouv.fr/regles/cnaf/prime-activite')
 })

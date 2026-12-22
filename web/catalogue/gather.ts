@@ -6,6 +6,7 @@ export interface GatheredProperty {
   description: string | null
   format: string
   formatValues?: string[]
+  examples?: string[]
 }
 
 const ENUM_LABELS: Record<string, Record<string, string>> = {
@@ -45,6 +46,7 @@ function toGatheredProperty(property: string, propertySchema: unknown): Gathered
   const description = typeof schema.description === 'string'
     ? schema.description
     : null
+  const examples = toExampleValues(schema.examples)
   if (Array.isArray(schema.enum)) {
     const labels = ENUM_LABELS[property] ?? {}
     const values = schema.enum.filter((value): value is string => typeof value === 'string')
@@ -53,13 +55,26 @@ function toGatheredProperty(property: string, propertySchema: unknown): Gathered
       description,
       format: 'choix parmi',
       formatValues: values.map(value => labels[value] ?? value),
+      examples,
     }
   }
   return {
     property,
     description,
     format: formatLabel(schema),
+    examples,
   }
+}
+
+function toExampleValues(examples: unknown): string[] | undefined {
+  if (!Array.isArray(examples) || examples.length === 0) {
+    return undefined
+  }
+  return examples.map((example) => {
+    return typeof example === 'string'
+      ? example
+      : JSON.stringify(example)
+  })
 }
 
 function formatLabel(propertySchema: Record<string, unknown>): string {
