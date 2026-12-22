@@ -188,3 +188,14 @@ const breadcrumb = catalogueBreadcrumb(title)
     </div>
   </UiPageBody>
 </template>
+
+<style scoped>
+td code {
+  overflow-wrap: anywhere;
+}
+
+/* anywhere lets the column shrink to one character */
+td:last-child:has(code) {
+  min-width: 15rem;
+}
+</style>
