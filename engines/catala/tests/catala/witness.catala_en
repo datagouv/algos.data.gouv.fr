@@ -1,0 +1,94 @@
+> Module Witness
+
+# One scope per behaviour of the adapter
+
+The rules of this file describe no real benefit: `EveryType` returns its inputs, so that
+a test compares a JSON value with itself after a passage through Catala.
+
+```catala-metadata
+declaration structure Person:
+  data birth_date content date
+  data income content money
+  data member content boolean
+
+declaration enumeration Situation:
+  -- Discount content decimal
+  -- Since content date
+
+declaration scope EveryType:
+  input count content integer
+  input rate content decimal
+  input amount content money
+  input active content boolean
+  input first_inspection content date
+  input person content Person
+  input people content list of Person
+  input bonus content optional of money
+  input holidays content list of date
+  output same_count content integer
+  output same_rate content decimal
+  output same_amount content money
+  output same_active content boolean
+  output same_first_inspection content date
+  output same_person content Person
+  output same_people content list of Person
+  output same_bonus content optional of money
+  output same_holidays content list of date
+
+declaration scope Computes:
+  input amount content money
+  input start content date
+  output half_amount content money
+  output next_day content date
+
+declaration scope Situations:
+  input rate content decimal
+  input start content date
+  output situations content list of Situation
+
+declaration scope RefusesEnumeration:
+  input situation content Situation
+  output o content integer
+
+declaration scope RefusesDuration:
+  input length content duration
+  output o content duration
+
+declaration scope Fails:
+  input reason content integer
+  output o content integer
+```
+
+```catala
+scope EveryType:
+  definition same_count equals count
+  definition same_rate equals rate
+  definition same_amount equals amount
+  definition same_active equals active
+  definition same_first_inspection equals first_inspection
+  definition same_person equals person
+  definition same_people equals people
+  definition same_bonus equals bonus
+  definition same_holidays equals holidays
+
+scope Computes:
+  definition half_amount equals amount / 2.0
+  definition next_day equals start + 1 day
+
+scope Situations:
+  definition situations equals
+    [ Discount content rate; Since content start ]
+
+scope RefusesEnumeration:
+  definition o equals 1
+
+scope RefusesDuration:
+  definition o equals length
+
+scope Fails:
+  definition o under condition reason = 1 consequence equals 1
+  definition o under condition reason >= 4 consequence equals
+    if reason = 4 then integer of (1.0 / decimal of (reason - 4)) else reason
+  definition o under condition reason = 1 or reason = 2 consequence equals 2
+  assertion reason != 5
+```
