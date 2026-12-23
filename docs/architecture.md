@@ -17,15 +17,15 @@ Dans un paquet TypeScript, on déclare un seul point d'entrée dans le champ `ex
 
 Un layer publié importe les modules d'un autre layer par leur chemin de paquet, par exemple `@datagouv/algos-web/shared/types/ui`, et ses propres modules par un chemin relatif : le compilateur des composants Vue résout les types de `defineProps` avec le tsconfig qui inclut le fichier du composant, et les tsconfig que Nuxt génère pour le projet excluent `node_modules`, et le lint refuse les alias `#layers/` dans `web/` et `sites/`.
 
-Un projet extérieur au dépôt installe un paquet depuis son archive, attachée à une release, par exemple `pnpm add https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.3/datagouv-algos-core-0.0.3.tgz`. L'archive de `core` contient `core` compilé en JavaScript, ses déclarations de types et les fichiers générés à partir du schéma de `contract`. Une release contient l'archive de chaque paquet publié ([docs/mise.md](mise.md)), tous à la même version. Pour publier une version, on met à jour `version` dans le `package.json` de chaque paquet publié, puis on pousse l'étiquette `v<version>` : le workflow `release.yml` lance les tests et `mise run pack`, et crée la release avec les archives de `dist/`.
+Un projet extérieur au dépôt installe un paquet depuis son archive, attachée à une release, par exemple `pnpm add https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.4/datagouv-algos-core-0.0.4.tgz`. L'archive de `core` contient `core` compilé en JavaScript, ses déclarations de types et les fichiers générés à partir du schéma de `contract`. Une release contient l'archive de chaque paquet publié ([docs/mise.md](mise.md)), tous à la même version. Pour publier une version, on met à jour `version` dans le `package.json` de chaque paquet publié, puis on pousse l'étiquette `v<version>` : le workflow `release.yml` lance les tests et `mise run pack`, et crée la release avec les archives de `dist/`.
 
 Un projet Nuxt extérieur au dépôt étend le site DSFR pour y ajouter ses propres pages. Il installe l'archive de `@datagouv/algos-site-gouv-fr` et fait pointer `@datagouv/algos-web` et `@datagouv/algos-core` vers leurs archives de la même release, car le site désigne ses dépendances par leur version, que pnpm chercherait sur le registre npm :
 
 ```yaml
 # pnpm-workspace.yaml
 overrides:
-  '@datagouv/algos-web': https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.3/datagouv-algos-web-0.0.3.tgz
-  '@datagouv/algos-core': https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.3/datagouv-algos-core-0.0.3.tgz
+  '@datagouv/algos-web': https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.4/datagouv-algos-web-0.0.4.tgz
+  '@datagouv/algos-core': https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.4/datagouv-algos-core-0.0.4.tgz
 ```
 
 Son `nuxt.config.ts` étend `@datagouv/algos-site-gouv-fr` et désigne le dossier de ses fiches par l'option `records.dir`, lue par `web/modules/records.ts`. Il déclare ses pages dans son `routes.ts`, comme un site du dépôt, et ajoute leurs liens à la navigation du site DSFR dans la liste `navigation` de son `app.config.ts`, avant ceux du site. Il ajoute aussi des actions à la page de chaque fiche par la liste `recordActions` du même fichier. Il écrit chaque action `{ label, to }`, où `:identifier` dans `to` désigne la fiche, par exemple `{ label: 'Calculer avec mes données', to: '/calculer/:identifier' }`. Il écrit un lien de `navigation` `{ text, to }`, la forme du menu du DSFR.
@@ -34,7 +34,7 @@ Le site DSFR et l'élément `rule-form` dépendent de `@shallowred/formulaires-v
 
 À son installation, `@gouvfr/dsfr` vérifie que le projet a accepté les [modalités d'utilisation du DSFR](https://github.com/GouvernementFR/dsfr/blob/main/doc/legal/cgu.md), dans un fichier `.dsfr.yml` à sa racine (`accept-license: <version>`). Le projet qui étend le site ajoute ce fichier, que `pnpm create @gouvfr/dsfr` écrit après acceptation, et autorise le script de vérification par `'@gouvfr/dsfr': true` sous `allowBuilds` dans son `pnpm-workspace.yaml`.
 
-Un site extérieur au dépôt installe l'élément depuis son archive, par exemple `npm install https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.3/datagouv-algos-rule-form-0.0.3.tgz`. L'archive contient le JavaScript et la feuille de style de l'élément, avec toutes leurs dépendances. La page importe `@datagouv/algos-rule-form` et `@datagouv/algos-rule-form/style.css`, et place l'élément à l'endroit du formulaire :
+Un site extérieur au dépôt installe l'élément depuis son archive, par exemple `npm install https://github.com/datagouv/algos.data.gouv.fr/releases/download/v0.0.4/datagouv-algos-rule-form-0.0.4.tgz`. L'archive contient le JavaScript et la feuille de style de l'élément, avec toutes leurs dépendances. La page importe `@datagouv/algos-rule-form` et `@datagouv/algos-rule-form/style.css`, et place l'élément à l'endroit du formulaire :
 
 ```html
 <rule-form rule="prestagri-quotient-familial" service="https://calcul.example"></rule-form>
